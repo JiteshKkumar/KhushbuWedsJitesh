@@ -9,7 +9,7 @@ import WSP04872 from "./Images/WSP04872.jpg";
 import WSP04859 from "./Images/WSP04859.jpg";
 
 function App() {
-  const weddingDate = new Date("2026-05-15T16:00:00");
+  const weddingDate = new Date("2027-02-06T16:00:00");
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
