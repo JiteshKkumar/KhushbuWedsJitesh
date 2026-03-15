@@ -241,7 +241,7 @@ function App() {
                 <div className="space-y-3 text-gray-700">
                   <div className="flex items-start gap-3">
                     <Calendar className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
-                    <span>Friday, May 15, 2026</span>
+                    <span>Friday, Feb 6, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <Clock className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
@@ -267,7 +267,7 @@ function App() {
                 <div className="space-y-3 text-gray-700">
                   <div className="flex items-start gap-3">
                     <Calendar className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
-                    <span>Friday, May 15, 2026</span>
+                    <span>Friday, Feb 6, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <Clock className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
