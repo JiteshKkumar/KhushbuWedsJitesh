@@ -179,7 +179,7 @@ function App() {
 
             <div className="flex items-center justify-center gap-3 text-xl text-gray-800 mb-12">
               <Calendar className="w-6 h-6 text-rose-500" />
-              <span className="font-medium text-rose-600">May 15, 2026</span>
+              <span className="font-medium text-rose-600">Feb 6, 2027</span>
             </div>
 
             {/* Countdown Timer */}
