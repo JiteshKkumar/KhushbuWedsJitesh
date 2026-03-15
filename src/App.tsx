@@ -158,7 +158,7 @@ function App() {
           <div className="text-center max-w-4xl mx-auto animate-fade-in relative z-10">
             {/* Sanskrit line */}
             <div className="mb-4 text-2xl md:text-3xl font-serif text-amber-500 tracking-wide">
-              ॐ हं हनुमते नमः
+              ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः
             </div>
 
             <div className="mb-8 flex justify-center">
