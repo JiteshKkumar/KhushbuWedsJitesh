@@ -353,7 +353,7 @@ function App() {
           <Heart className="w-12 h-12 text-rose-400 mx-auto mb-4" fill="currentColor" />
           <p className="text-gray-700 text-lg mb-2">We can't wait to celebrate with you!</p>
           <p className="text-gray-500">With love, Jitesh & Khushbu</p>
-          <p className="text-gray-500 mt-2">Call: <a href="tel:+911234567890" className="text-rose-600 hover:underline">+91 12345 67890</a></p>
+          <p className="text-gray-500 mt-2">Call: <a href="tel:+91821020570" className="text-rose-600 hover:underline">+91 82102 0570</a></p>
         </footer>
       </div>
     </div>
