@@ -250,9 +250,9 @@ function App() {
                   <div className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
                     <span>
-                      The Grand Palace Gardens <br />
-                      123 Celebration Avenue <br />
-                      Mumbai, Maharashtra
+                      Malahi Mishrawilliya <br />
+                      Near High School <br />
+                      East Champaran, Bihar
                     </span>
                   </div>
                 </div>
@@ -276,9 +276,9 @@ function App() {
                   <div className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
                     <span>
-                      The Grand Palace Gardens <br />
-                      123 Celebration Avenue <br />
-                      Mumbai, Maharashtra
+                      Malahi Mishrwalliya <br />
+                      Near High School <br />
+                      East Champaran, Bihar
                     </span>
                   </div>
                 </div>
