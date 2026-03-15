@@ -35,7 +35,7 @@ jobs:
 
     - name: Deploy to S3
       run: |
-        aws s3 sync dist/ s3://${{ secrets.S3_BUCKET_NAME }} --delete --exact-timestamps
+        aws s3 sync dist/ s3://khushbuwedsjitesh --delete --exact-timestamps
 
     - name: Invalidate CloudFront cache
       run: |
