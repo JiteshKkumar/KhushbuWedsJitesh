@@ -11,64 +11,71 @@ variables:
 
 steps:
 
+# Checkout repository
 - checkout: self
   fetchDepth: 0
 
 
+# Install Node.js
 - task: NodeTool@0
+  displayName: Install Node.js
   inputs:
     versionSpec: $(nodeVersion)
-  displayName: Install Node.js
 
 
-- script: npm install
-  displayName: Install dependencies
+# Install dependencies
+- script: |
+    npm install
+  displayName: Install Dependencies
 
 
-- script: npm run lint
-  displayName: ESLint
+# Run lint
+- script: |
+    npm run lint
+  displayName: ESLint Check
 
 
-- script: npm run typecheck
+# TypeScript validation
+- script: |
+    npm run typecheck
   displayName: Type Check
 
 
-- script: npm run build
-  displayName: Build
-
-
-# Remove Azure DevOps branch injection
+# Build application
 - script: |
-    echo "Cleaning SonarQube branch variables"
-    echo "Before:"
-    env | grep SONAR || true
-    
-    unset SONARQUBE_SCANNER_PARAMS
-    
-    echo "After:"
-    env | grep SONAR || true
-  displayName: Clear Sonar Branch Parameters
+    npm run build
+  displayName: Build Application
 
 
+# SonarQube Configuration
 - task: SonarQubePrepare@7
   displayName: SonarQube Prepare
   inputs:
     SonarQube: 'sonarQubeServiceConnection'
     scannerMode: 'CLI'
     configMode: 'manual'
-    cliProjectKey: 'KhushbuWedsJitesh'
-    cliProjectName: 'KhushbuWedsJitesh'
+    cliProjectKey: 'SonarDemo'
+    cliProjectName: 'SonarDemo'
     cliSources: 'src'
     extraProperties: |
       sonar.sourceEncoding=UTF-8
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
 
+# Debug Sonar Configuration
+- script: |
+    echo "========== Sonar Properties =========="
+    cat $(Agent.TempDirectory)/.sonarqube/out/sonar-project.properties
+  displayName: Check Sonar Properties
+
+
+# Run SonarQube Analysis
 - task: SonarQubeAnalyze@7
   displayName: SonarQube Analysis
 
 
+# Publish Quality Gate
 - task: SonarQubePublish@7
-  displayName: SonarQube Quality Gate
+  displayName: Publish SonarQube Result
   inputs:
     pollingTimeoutSec: '300'
