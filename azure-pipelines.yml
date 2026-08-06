@@ -14,13 +14,17 @@ variables:
 
 steps:
 
-# Checkout Source Code
+# ======================================
+# Checkout Code
+# ======================================
 - checkout: self
   fetchDepth: 0
 
 
 
+# ======================================
 # Install Node.js
+# ======================================
 - task: NodeTool@0
   displayName: Install Node.js
   inputs:
@@ -28,14 +32,18 @@ steps:
 
 
 
+# ======================================
 # Install Dependencies
+# ======================================
 - script: |
     npm install
   displayName: Install Dependencies
 
 
 
+# ======================================
 # ESLint Check
+# ======================================
 - script: |
     npm run lint
   displayName: ESLint Check
@@ -43,7 +51,9 @@ steps:
 
 
 
+# ======================================
 # TypeScript Check
+# ======================================
 - script: |
     npm run typecheck
   displayName: TypeScript Check
@@ -51,30 +61,52 @@ steps:
 
 
 
+# ======================================
 # Build Application
+# ======================================
 - script: |
     npm run build
   displayName: Build Application
 
 
 
-
+# ======================================
 # Install SonarScanner CLI
+# ======================================
 - bash: |
 
-    echo "Downloading SonarScanner"
+    echo "Downloading SonarScanner CLI"
 
-    wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+    wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
 
-    unzip -o sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+
+    echo "Extracting SonarScanner"
+
+    unzip -q -o sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+
 
     SCANNER_HOME="$(pwd)/sonar-scanner-6.2.1.4610-linux-x64"
 
-    echo "Scanner Home: $SCANNER_HOME"
 
-    echo "##vso[task.prependpath]$SCANNER_HOME/bin"
+    echo "Scanner Home:"
+    echo $SCANNER_HOME
 
-    sonar-scanner --version
+
+    echo "Checking scanner files"
+
+    ls -la $SCANNER_HOME/bin
+
+
+    chmod +x $SCANNER_HOME/bin/sonar-scanner
+
+
+    echo "Checking SonarScanner version"
+
+    $SCANNER_HOME/bin/sonar-scanner --version
+
+
+    echo "##vso[task.setvariable variable=SONAR_SCANNER_HOME]$SCANNER_HOME"
+
 
   displayName: Install Sonar Scanner
 
@@ -82,12 +114,15 @@ steps:
 
 
 
+# ======================================
 # Run SonarQube Analysis
+# ======================================
 - bash: |
 
     echo "Starting SonarQube Analysis"
 
-    sonar-scanner \
+
+    $(SONAR_SCANNER_HOME)/bin/sonar-scanner \
       -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
       -Dsonar.projectName=SonarDemo \
       -Dsonar.sources=src \
@@ -95,5 +130,6 @@ steps:
       -Dsonar.token=$(SONAR_TOKEN) \
       -Dsonar.sourceEncoding=UTF-8 \
       -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
+
 
   displayName: Run SonarQube Scanner
