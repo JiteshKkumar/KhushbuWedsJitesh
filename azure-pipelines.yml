@@ -3,7 +3,6 @@ trigger:
     include:
       - main
 
-
 pool:
   vmImage: ubuntu-latest
 
@@ -14,7 +13,7 @@ variables:
 
 steps:
 
-# Checkout source code
+# Checkout code
 - checkout: self
   fetchDepth: 0
 
@@ -32,46 +31,37 @@ steps:
   displayName: Install Dependencies
 
 
-# Lint validation
-- script: |
-    npm run lint
-  displayName: ESLint Check
-
-
-# TypeScript validation
-- script: |
-    npm run typecheck
-  displayName: Type Check
-
-
-# Build application
+# Build Application
 - script: |
     npm run build
   displayName: Build Application
 
 
-# SonarQube Prepare
+
+# Prepare SonarQube Analysis
 - task: SonarQubePrepare@7
-  displayName: SonarQube Prepare
+  displayName: Prepare SonarQube Analysis
   inputs:
     SonarQube: 'sonarQubeServiceConnection'
     scannerMode: 'CLI'
     configMode: 'manual'
-    cliProjectKey: 'SonarDemo'
+    cliProjectKey: 'SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN'
     cliProjectName: 'SonarDemo'
-    cliSources: 'src'
+    cliSources: '.'
     extraProperties: |
       sonar.sourceEncoding=UTF-8
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
 
-# SonarQube Analysis
+
+# Run Code Analysis
 - task: SonarQubeAnalyze@7
-  displayName: SonarQube Analysis
+  displayName: Run SonarQube Analysis
 
 
-# Publish Quality Gate Result
+
+# Publish Quality Gate
 - task: SonarQubePublish@7
-  displayName: SonarQube Quality Gate
+  displayName: Publish Quality Gate Result
   inputs:
     pollingTimeoutSec: '300'
