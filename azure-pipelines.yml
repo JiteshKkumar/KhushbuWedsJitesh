@@ -14,47 +14,41 @@ variables:
 
 steps:
 
-# Checkout source code
 - checkout: self
   fetchDepth: 0
 
 
-# Install Node.js
 - task: NodeTool@0
   displayName: Install Node.js
   inputs:
     versionSpec: $(nodeVersion)
 
 
-# Install dependencies
 - script: |
     npm install
   displayName: Install Dependencies
 
 
-# ESLint Check
 - script: |
     npm run lint
   displayName: ESLint Check
   continueOnError: true
 
 
-# TypeScript Check
 - script: |
     npm run typecheck
   displayName: TypeScript Check
   continueOnError: true
 
 
-# Build Application
 - script: |
     npm run build
   displayName: Build Application
 
 
 
-# Prepare SonarQube Analysis
-- task: SonarQubePrepare@5
+# SonarQube Prepare
+- task: SonarQubePrepare@7
   displayName: Prepare SonarQube Analysis
   inputs:
     SonarQube: 'sonarQubeServiceConnection'
@@ -68,24 +62,26 @@ steps:
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
 
-
-# Verify Sonar Configuration
+# Remove automatically added branch parameter
 - bash: |
-    echo "========== SONAR PARAMETERS =========="
-    echo $SONARQUBE_SCANNER_PARAMS
+    echo "Current Sonar parameters:"
+    echo "$SONARQUBE_SCANNER_PARAMS"
 
-  displayName: Verify Sonar Configuration
+    export SONARQUBE_SCANNER_PARAMS=$(echo "$SONARQUBE_SCANNER_PARAMS" | sed 's/"sonar.branch.name":"[^"]*",//g')
+
+    echo "Updated Sonar parameters:"
+    echo "$SONARQUBE_SCANNER_PARAMS"
+
+  displayName: Remove Branch Parameter
 
 
 
-# Run SonarQube Analysis
-- task: SonarQubeAnalyze@5
+- task: SonarQubeAnalyze@7
   displayName: Run SonarQube Analysis
 
 
 
-# Publish Quality Gate Result
-- task: SonarQubePublish@5
+- task: SonarQubePublish@7
   displayName: Publish Quality Gate Result
   inputs:
     pollingTimeoutSec: '300'
