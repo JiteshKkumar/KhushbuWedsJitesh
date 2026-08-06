@@ -16,7 +16,6 @@ variables:
   sonarProjectKey: 'KhushbuWedsJitesh'
   sonarProjectName: 'KhushbuWedsJitesh'
   sonarProjectVersion: '1.0'
-  sonarQubeServiceConnection: 'sonarQubeServiceConnection'
 
 steps:
 - checkout: self
@@ -26,31 +25,30 @@ steps:
     versionSpec: '$(nodeVersion)'
   displayName: 'Install Node.js'
 
-- script: npm ci
+- script: npm install
   displayName: 'Install dependencies'
 
 - script: npm run lint
   displayName: 'Run ESLint'
 
 - script: npm run typecheck
-  displayName: 'Run TypeScript typecheck'
+  displayName: 'Run TypeScript Type Check'
+
 - script: npm run build
-  displayName: 'Build project'
+  displayName: 'Build Project'
 
 - script: |
-    echo "Install sonar-scanner"
-    npm install -g sonar-scanner@2.8.0
-    echo "Run sonar-scanner"
+    npm install -g sonar-scanner
+
     sonar-scanner \
       -Dsonar.projectKey=$(sonarProjectKey) \
       -Dsonar.projectName=$(sonarProjectName) \
       -Dsonar.projectVersion=$(sonarProjectVersion) \
       -Dsonar.sources=src \
       -Dsonar.sourceEncoding=UTF-8 \
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-      -Dsonar.exclusions=**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx \
-      -Dsonar.tests=src \
-      -Dsonar.test.inclusions=src/**/*.test.ts,src/**/*.test.tsx,src/**/*.spec.ts,src/**/*.spec.tsx \
-      -Dsonar.host.url=$(SONAR_HOST_URL) \
-      -Dsonar.login=$(SONAR_TOKEN)
-  displayName: 'Run Sonar scanner (CLI)'
+      -Dsonar.host.url=$SONAR_HOST_URL \
+      -Dsonar.token=$SONAR_TOKEN
+  displayName: 'Run Sonar Scanner'
+  env:
+    SONAR_HOST_URL: $(SONAR_HOST_URL)
+    SONAR_TOKEN: $(SONAR_TOKEN)
