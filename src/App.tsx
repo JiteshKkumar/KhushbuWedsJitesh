@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Heart, Calendar, MapPin, Clock } from "lucide-react";
 
+import weddingMusic from "./music/wedding.mp3";
+
 // ✅ Import Local Images
 import WSP04740 from "./Images/WSP04740.jpg";
 import WSP04836 from "./Images/WSP04836.jpg";
@@ -17,6 +19,22 @@ function App() {
     minutes: 0,
     seconds: 0,
   });
+
+    // 🎵 Music
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const toggleMusic = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+
+    setIsPlaying(!isPlaying);
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -133,6 +151,19 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-100 to-amber-50">
+
+
+      {/* Music */}
+      <audio ref={audioRef} loop>
+        <source src={weddingMusic} type="audio/mp3" />
+      </audio>
+
+      <button
+        onClick={toggleMusic}
+        className="fixed top-6 right-6 z-50 bg-white shadow-xl px-4 py-2 rounded-full hover:scale-105 transition"
+      >
+        {isPlaying ? "🔊 Music On" : "🎵 Play Music"}
+      </button>
       {/* soft colorful confetti dots */}
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute left-8 top-20 w-6 h-6 bg-rose-300 rounded-full opacity-80 animate-bounce-slow"></div>
@@ -179,7 +210,7 @@ function App() {
 
             <div className="flex items-center justify-center gap-3 text-xl text-gray-800 mb-12">
               <Calendar className="w-6 h-6 text-rose-500" />
-              <span className="font-medium text-rose-600">Feb 6, 2027</span>
+              <span className="font-medium text-rose-600">Jan 25, 2027</span>
             </div>
 
             {/* Countdown Timer */}
@@ -241,7 +272,7 @@ function App() {
                 <div className="space-y-3 text-gray-700">
                   <div className="flex items-start gap-3">
                     <Calendar className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
-                    <span>Friday, Feb 6, 2027</span>
+                    <span>Friday, Jan 25, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <Clock className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
@@ -267,7 +298,7 @@ function App() {
                 <div className="space-y-3 text-gray-700">
                   <div className="flex items-start gap-3">
                     <Calendar className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
-                    <span>Friday, Feb 6, 2027</span>
+                    <span>Friday, Jan 25, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <Clock className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
