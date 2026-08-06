@@ -3,17 +3,19 @@ trigger:
     include:
       - main
 
+
 pool:
   vmImage: ubuntu-latest
 
 
 variables:
   nodeVersion: '20.x'
+  SONARQUBE_SCANNER_PARAMS: ''
 
 
 steps:
 
-# Checkout code
+# Checkout source code
 - checkout: self
   fetchDepth: 0
 
@@ -31,16 +33,16 @@ steps:
   displayName: Install Dependencies
 
 
-# Lint check
+# Lint validation
 - script: |
     npm run lint
   displayName: ESLint Check
 
 
-# TypeScript check
+# TypeScript validation
 - script: |
     npm run typecheck
-  displayName: TypeScript Check
+  displayName: Type Check
 
 
 # Build application
@@ -50,7 +52,7 @@ steps:
 
 
 
-# Prepare SonarQube Analysis
+# SonarQube Prepare
 - task: SonarQubePrepare@7
   displayName: SonarQube Prepare
   inputs:
@@ -62,35 +64,26 @@ steps:
     cliSources: 'src'
     extraProperties: |
       sonar.sourceEncoding=UTF-8
+      sonar.branch.name=
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
 
 
-# Debug Sonar Configuration
-- script: |
-    echo "================================"
-    echo "Searching Sonar configuration"
-    echo "================================"
+# Verify Sonar configuration before analysis
+- bash: |
+    echo "Checking Sonar configuration..."
 
-    find $(Agent.TempDirectory) -name "sonar-project.properties" -print
+    find /home/vsts/work -type f | grep sonar || true
 
-    echo "================================"
-    echo "Environment Sonar Variables"
-    echo "================================"
+    echo "Checking branch property..."
 
-    env | grep SONAR || true
+    grep -R "sonar.branch.name" /home/vsts/work || true
 
-    echo "================================"
-    echo "All Sonar files"
-    echo "================================"
-
-    find $(Agent.TempDirectory)/.sonarqube -type f -print || true
-
-  displayName: Debug Sonar Configuration
+  displayName: Verify Sonar Configuration
 
 
 
-# Run SonarQube Analysis
+# SonarQube Analysis
 - task: SonarQubeAnalyze@7
   displayName: SonarQube Analysis
 
