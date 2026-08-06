@@ -3,6 +3,7 @@ trigger:
     include:
       - main
 
+
 pool:
   vmImage: ubuntu-latest
 
@@ -13,7 +14,7 @@ variables:
 
 steps:
 
-# Checkout code
+# Checkout source code
 - checkout: self
   fetchDepth: 0
 
@@ -31,7 +32,21 @@ steps:
   displayName: Install Dependencies
 
 
-# Build Application
+# Lint validation (optional)
+- script: |
+    npm run lint
+  displayName: ESLint Check
+  continueOnError: true
+
+
+# TypeScript validation (optional)
+- script: |
+    npm run typecheck
+  displayName: TypeScript Check
+  continueOnError: true
+
+
+# Build application
 - script: |
     npm run build
   displayName: Build Application
@@ -54,13 +69,26 @@ steps:
 
 
 
-# Run Code Analysis
+# Debug Sonar Configuration
+- bash: |
+    echo "========== SONAR PROPERTIES =========="
+    cat $(Agent.TempDirectory)/.sonarqube/out/sonar-project.properties || true
+
+    echo ""
+    echo "========== SONAR ENVIRONMENT =========="
+    env | grep -i sonar || true
+
+  displayName: Check Sonar Configuration
+
+
+
+# Run SonarQube Analysis
 - task: SonarQubeAnalyze@7
   displayName: Run SonarQube Analysis
 
 
 
-# Publish Quality Gate
+# Publish Quality Gate Result
 - task: SonarQubePublish@7
   displayName: Publish Quality Gate Result
   inputs:
