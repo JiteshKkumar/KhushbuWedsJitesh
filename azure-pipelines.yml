@@ -10,7 +10,6 @@ pool:
 
 variables:
   nodeVersion: '20.x'
-  SONARQUBE_SCANNER_PARAMS: ''
 
 
 steps:
@@ -51,7 +50,6 @@ steps:
   displayName: Build Application
 
 
-
 # SonarQube Prepare
 - task: SonarQubePrepare@7
   displayName: SonarQube Prepare
@@ -64,29 +62,12 @@ steps:
     cliSources: 'src'
     extraProperties: |
       sonar.sourceEncoding=UTF-8
-      sonar.branch.name=
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
-
-
-
-# Verify Sonar configuration before analysis
-- bash: |
-    echo "Checking Sonar configuration..."
-
-    find /home/vsts/work -type f | grep sonar || true
-
-    echo "Checking branch property..."
-
-    grep -R "sonar.branch.name" /home/vsts/work || true
-
-  displayName: Verify Sonar Configuration
-
 
 
 # SonarQube Analysis
 - task: SonarQubeAnalyze@7
   displayName: SonarQube Analysis
-
 
 
 # Publish Quality Gate Result
