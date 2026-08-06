@@ -32,21 +32,21 @@ steps:
   displayName: Install Dependencies
 
 
-# Lint validation (optional)
+# ESLint Check
 - script: |
     npm run lint
   displayName: ESLint Check
   continueOnError: true
 
 
-# TypeScript validation (optional)
+# TypeScript Check
 - script: |
     npm run typecheck
   displayName: TypeScript Check
   continueOnError: true
 
 
-# Build application
+# Build Application
 - script: |
     npm run build
   displayName: Build Application
@@ -54,7 +54,7 @@ steps:
 
 
 # Prepare SonarQube Analysis
-- task: SonarQubePrepare@7
+- task: SonarQubePrepare@5
   displayName: Prepare SonarQube Analysis
   inputs:
     SonarQube: 'sonarQubeServiceConnection'
@@ -69,27 +69,23 @@ steps:
 
 
 
-# Debug Sonar Configuration
+# Verify Sonar Configuration
 - bash: |
-    echo "========== SONAR PROPERTIES =========="
-    cat $(Agent.TempDirectory)/.sonarqube/out/sonar-project.properties || true
+    echo "========== SONAR PARAMETERS =========="
+    echo $SONARQUBE_SCANNER_PARAMS
 
-    echo ""
-    echo "========== SONAR ENVIRONMENT =========="
-    env | grep -i sonar || true
-
-  displayName: Check Sonar Configuration
+  displayName: Verify Sonar Configuration
 
 
 
 # Run SonarQube Analysis
-- task: SonarQubeAnalyze@7
+- task: SonarQubeAnalyze@5
   displayName: Run SonarQube Analysis
 
 
 
 # Publish Quality Gate Result
-- task: SonarQubePublish@7
+- task: SonarQubePublish@5
   displayName: Publish Quality Gate Result
   inputs:
     pollingTimeoutSec: '300'
