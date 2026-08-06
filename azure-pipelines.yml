@@ -34,31 +34,23 @@ steps:
 
 - script: npm run typecheck
   displayName: 'Run TypeScript typecheck'
-
-- task: SonarQubePrepare@5
-  inputs:
-    SonarQube: '$(sonarQubeServiceConnection)'
-    scannerMode: 'CLI'
-    configMode: 'manual'
-    cliProjectKey: '$(sonarProjectKey)'
-    cliProjectName: '$(sonarProjectName)'
-    cliProjectVersion: '$(sonarProjectVersion)'
-    cliSources: 'src'
-    extraProperties: |
-      sonar.sourceEncoding=UTF-8
-      sonar.javascript.lcov.reportPaths=coverage/lcov.info
-      sonar.exclusions=**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx
-      sonar.tests=src
-      sonar.test.inclusions=src/**/*.test.ts,src/**/*.test.tsx,src/**/*.spec.ts,src/**/*.spec.tsx
-  displayName: 'Prepare SonarQube analysis'
-
 - script: npm run build
   displayName: 'Build project'
 
-- task: SonarQubeAnalyze@5
-  displayName: 'Run SonarQube analysis'
-
-- task: SonarQubePublish@5
-  inputs:
-    pollingTimeoutSec: '300'
-  displayName: 'Publish SonarQube results'
+- script: |
+    echo "Install sonar-scanner"
+    npm install -g sonar-scanner@2.8.0
+    echo "Run sonar-scanner"
+    sonar-scanner \
+      -Dsonar.projectKey=$(sonarProjectKey) \
+      -Dsonar.projectName=$(sonarProjectName) \
+      -Dsonar.projectVersion=$(sonarProjectVersion) \
+      -Dsonar.sources=src \
+      -Dsonar.sourceEncoding=UTF-8 \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.exclusions=**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx \
+      -Dsonar.tests=src \
+      -Dsonar.test.inclusions=src/**/*.test.ts,src/**/*.test.tsx,src/**/*.spec.ts,src/**/*.spec.tsx \
+      -Dsonar.host.url=$(SONAR_HOST_URL) \
+      -Dsonar.login=$(SONAR_TOKEN)
+  displayName: 'Run Sonar scanner (CLI)'
