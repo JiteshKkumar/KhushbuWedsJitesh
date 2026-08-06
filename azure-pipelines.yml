@@ -14,40 +14,46 @@ variables:
 
 steps:
 
+# Checkout source code
 - checkout: self
   fetchDepth: 0
 
 
+# Install Node.js
 - task: NodeTool@0
   displayName: Install Node.js
   inputs:
     versionSpec: $(nodeVersion)
 
 
+# Install dependencies
 - script: |
     npm install
   displayName: Install Dependencies
 
 
+# ESLint Check
 - script: |
     npm run lint
   displayName: ESLint Check
   continueOnError: true
 
 
+# TypeScript Check
 - script: |
     npm run typecheck
   displayName: TypeScript Check
   continueOnError: true
 
 
+# Build Application
 - script: |
     npm run build
   displayName: Build Application
 
 
 
-# SonarQube Prepare
+# Prepare SonarQube Configuration
 - task: SonarQubePrepare@7
   displayName: Prepare SonarQube Analysis
   inputs:
@@ -62,25 +68,25 @@ steps:
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
 
-# Remove automatically added branch parameter
+
+# Run analysis manually to avoid branch injection
 - bash: |
-    echo "Current Sonar parameters:"
-    echo "$SONARQUBE_SCANNER_PARAMS"
+    echo "Running SonarQube Scanner"
 
-    export SONARQUBE_SCANNER_PARAMS=$(echo "$SONARQUBE_SCANNER_PARAMS" | sed 's/"sonar.branch.name":"[^"]*",//g')
+    sonar-scanner \
+      -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
+      -Dsonar.projectName=SonarDemo \
+      -Dsonar.sources=. \
+      -Dsonar.host.url=$(SONAR_HOST_URL) \
+      -Dsonar.token=$(SONAR_TOKEN) \
+      -Dsonar.sourceEncoding=UTF-8 \
+      -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
-    echo "Updated Sonar parameters:"
-    echo "$SONARQUBE_SCANNER_PARAMS"
-
-  displayName: Remove Branch Parameter
-
-
-
-- task: SonarQubeAnalyze@7
-  displayName: Run SonarQube Analysis
+  displayName: Run SonarQube Scanner
 
 
 
+# Publish Quality Gate Result
 - task: SonarQubePublish@7
   displayName: Publish Quality Gate Result
   inputs:
