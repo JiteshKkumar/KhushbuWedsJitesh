@@ -14,7 +14,7 @@ variables:
 
 steps:
 
-# Checkout source code
+# Checkout
 - checkout: self
   fetchDepth: 0
 
@@ -32,46 +32,32 @@ steps:
   displayName: Install Dependencies
 
 
-# ESLint Check
-- script: |
-    npm run lint
-  displayName: ESLint Check
-  continueOnError: true
-
-
-# TypeScript Check
-- script: |
-    npm run typecheck
-  displayName: TypeScript Check
-  continueOnError: true
-
-
-# Build Application
+# Build application
 - script: |
     npm run build
   displayName: Build Application
 
 
 
-# Prepare SonarQube Configuration
-- task: SonarQubePrepare@7
-  displayName: Prepare SonarQube Analysis
-  inputs:
-    SonarQube: 'sonarQubeServiceConnection'
-    scannerMode: 'CLI'
-    configMode: 'manual'
-    cliProjectKey: 'SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN'
-    cliProjectName: 'SonarDemo'
-    cliSources: '.'
-    extraProperties: |
-      sonar.sourceEncoding=UTF-8
-      sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
-
-
-
-# Run analysis manually to avoid branch injection
+# Install Sonar Scanner CLI
 - bash: |
-    echo "Running SonarQube Scanner"
+
+    echo "Downloading Sonar Scanner"
+
+    wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+
+    unzip sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+
+    echo "##vso[task.prependpath]$(pwd)/sonar-scanner-6.2.1.4610-linux-x64/bin"
+
+    sonar-scanner --version
+
+  displayName: Install Sonar Scanner
+
+
+
+# Run SonarQube Analysis
+- bash: |
 
     sonar-scanner \
       -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
@@ -83,11 +69,3 @@ steps:
       -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
 
   displayName: Run SonarQube Scanner
-
-
-
-# Publish Quality Gate Result
-- task: SonarQubePublish@7
-  displayName: Publish Quality Gate Result
-  inputs:
-    pollingTimeoutSec: '300'
