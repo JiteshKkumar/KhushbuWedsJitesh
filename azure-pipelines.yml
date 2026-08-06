@@ -14,9 +14,10 @@ variables:
 
 steps:
 
-# Checkout
+# Checkout Source Code
 - checkout: self
   fetchDepth: 0
+
 
 
 # Install Node.js
@@ -26,29 +27,52 @@ steps:
     versionSpec: $(nodeVersion)
 
 
-# Install dependencies
+
+# Install Dependencies
 - script: |
     npm install
   displayName: Install Dependencies
 
 
-# Build application
+
+# ESLint Check
+- script: |
+    npm run lint
+  displayName: ESLint Check
+  continueOnError: true
+
+
+
+# TypeScript Check
+- script: |
+    npm run typecheck
+  displayName: TypeScript Check
+  continueOnError: true
+
+
+
+# Build Application
 - script: |
     npm run build
   displayName: Build Application
 
 
 
-# Install Sonar Scanner CLI
+
+# Install SonarScanner CLI
 - bash: |
 
-    echo "Downloading Sonar Scanner"
+    echo "Downloading SonarScanner"
 
     wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
 
-    unzip sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+    unzip -o sonar-scanner-cli-6.2.1.4610-linux-x64.zip
 
-    echo "##vso[task.prependpath]$(pwd)/sonar-scanner-6.2.1.4610-linux-x64/bin"
+    SCANNER_HOME="$(pwd)/sonar-scanner-6.2.1.4610-linux-x64"
+
+    echo "Scanner Home: $SCANNER_HOME"
+
+    echo "##vso[task.prependpath]$SCANNER_HOME/bin"
 
     sonar-scanner --version
 
@@ -56,13 +80,17 @@ steps:
 
 
 
+
+
 # Run SonarQube Analysis
 - bash: |
+
+    echo "Starting SonarQube Analysis"
 
     sonar-scanner \
       -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
       -Dsonar.projectName=SonarDemo \
-      -Dsonar.sources=. \
+      -Dsonar.sources=src \
       -Dsonar.host.url=$(SONAR_HOST_URL) \
       -Dsonar.token=$(SONAR_TOKEN) \
       -Dsonar.sourceEncoding=UTF-8 \
