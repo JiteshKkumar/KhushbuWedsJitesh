@@ -128,7 +128,7 @@ steps:
     $(SONAR_SCANNER_HOME)/bin/sonar-scanner \
       -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
       -Dsonar.projectName=SonarDemo \
-      -Dsonar.sources= . \
+      -Dsonar.sources=. \
       -Dsonar.inclusions=**/*.ts,**/*.tsx,**/*.js,**/*.jsx \
       -Dsonar.host.url=$(SONAR_HOST_URL) \
       -Dsonar.token=$(SONAR_TOKEN) \
