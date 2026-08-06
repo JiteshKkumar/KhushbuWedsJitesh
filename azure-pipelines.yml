@@ -8,47 +8,48 @@ pool:
 
 variables:
   nodeVersion: '20.x'
-  SONARQUBE_SCANNER_PARAMS: ''
 
 steps:
 
-# Checkout source code
 - checkout: self
   fetchDepth: 0
 
 
-# Install Node.js
 - task: NodeTool@0
   inputs:
     versionSpec: $(nodeVersion)
   displayName: Install Node.js
 
 
-# Install dependencies
-- script: |
-    npm install
+- script: npm install
   displayName: Install dependencies
 
 
-# Run ESLint
+- script: npm run lint
+  displayName: ESLint
+
+
+- script: npm run typecheck
+  displayName: Type Check
+
+
+- script: npm run build
+  displayName: Build
+
+
+# Remove Azure DevOps branch injection
 - script: |
-    npm run lint
-  displayName: ESLint Check
+    echo "Cleaning SonarQube branch variables"
+    echo "Before:"
+    env | grep SONAR || true
+    
+    unset SONARQUBE_SCANNER_PARAMS
+    
+    echo "After:"
+    env | grep SONAR || true
+  displayName: Clear Sonar Branch Parameters
 
 
-# TypeScript validation
-- script: |
-    npm run typecheck
-  displayName: TypeScript Type Check
-
-
-# Application build
-- script: |
-    npm run build
-  displayName: Build Application
-
-
-# SonarQube Preparation
 - task: SonarQubePrepare@7
   displayName: SonarQube Prepare
   inputs:
@@ -61,14 +62,12 @@ steps:
     extraProperties: |
       sonar.sourceEncoding=UTF-8
       sonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
-      
 
-# SonarQube Scan
+
 - task: SonarQubeAnalyze@7
   displayName: SonarQube Analysis
 
 
-# Publish Quality Gate Result
 - task: SonarQubePublish@7
   displayName: SonarQube Quality Gate
   inputs:
