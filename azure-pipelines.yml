@@ -16,7 +16,7 @@ variables:
   sonarProjectKey: 'KhushbuWedsJitesh'
   sonarProjectName: 'KhushbuWedsJitesh'
   sonarProjectVersion: '1.0'
-  sonarQubeServiceConnection: 'SonarSC'
+  sonarQubeServiceConnection: 'sonarQubeServiceConnection'
 
 steps:
 - checkout: self
