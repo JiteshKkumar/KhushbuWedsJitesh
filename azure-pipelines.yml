@@ -3,14 +3,12 @@ trigger:
     include:
       - main
 
-
 pool:
   vmImage: ubuntu-latest
 
-
 variables:
   nodeVersion: '20.x'
-
+  SCANNER_VERSION: '6.2.1.4610'
 
 steps:
 
@@ -19,8 +17,7 @@ steps:
 # ======================================
 - checkout: self
   fetchDepth: 0
-
-
+  displayName: Checkout Repository (full history for Sonar blame/history data)
 
 # ======================================
 # Install Node.js
@@ -30,8 +27,6 @@ steps:
   inputs:
     versionSpec: $(nodeVersion)
 
-
-
 # ======================================
 # Install Dependencies
 # ======================================
@@ -39,17 +34,19 @@ steps:
     npm install
   displayName: Install Dependencies
 
-
-
 # ======================================
-# ESLint Check
+# ESLint Check (export JSON report for Sonar)
 # ======================================
 - script: |
-    npm run lint
+    echo "Running ESLint and exporting report for SonarQube"
+    npx eslint . \
+      --ext .js,.jsx,.ts,.tsx \
+      --format json \
+      --output-file eslint-report.json || true
+    echo "ESLint report generated:"
+    ls -la eslint-report.json
   displayName: ESLint Check
   continueOnError: true
-
-
 
 # ======================================
 # TypeScript Check
@@ -59,7 +56,16 @@ steps:
   displayName: TypeScript Check
   continueOnError: true
 
-
+# ======================================
+# Run Tests with Coverage (adjust script name to match your package.json)
+# ======================================
+- script: |
+    echo "Running tests with coverage"
+    npm run test -- --coverage || true
+    echo "Coverage output:"
+    find . -path ./node_modules -prune -o -name "lcov.info" -print
+  displayName: Run Tests with Coverage
+  continueOnError: true
 
 # ======================================
 # Build Application
@@ -68,71 +74,73 @@ steps:
     npm run build
   displayName: Build Application
 
-
-
 # ======================================
 # Install SonarScanner CLI
 # ======================================
 - bash: |
+    set -e
 
-    echo "Downloading SonarScanner CLI"
-
-    wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
-
+    echo "Downloading SonarScanner CLI v$(SCANNER_VERSION)"
+    wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$(SCANNER_VERSION)-linux-x64.zip
 
     echo "Extracting SonarScanner"
+    unzip -q -o sonar-scanner-cli-$(SCANNER_VERSION)-linux-x64.zip
 
-    unzip -q -o sonar-scanner-cli-6.2.1.4610-linux-x64.zip
-
-
-    SCANNER_HOME="$(pwd)/sonar-scanner-6.2.1.4610-linux-x64"
-
-
-    echo "Scanner Home:"
-    echo $SCANNER_HOME
-
+    SCANNER_HOME="$(pwd)/sonar-scanner-$(SCANNER_VERSION)-linux-x64"
+    echo "Scanner Home: $SCANNER_HOME"
 
     echo "Checking scanner files"
-
     ls -la $SCANNER_HOME/bin
-
 
     chmod +x $SCANNER_HOME/bin/sonar-scanner
 
-
     echo "Checking SonarScanner version"
-
     $SCANNER_HOME/bin/sonar-scanner --version
 
-
     echo "##vso[task.setvariable variable=SONAR_SCANNER_HOME]$SCANNER_HOME"
-
-
   displayName: Install Sonar Scanner
 
-
-
-
-
 # ======================================
-# Run SonarQube Analysis
+# Run SonarQube Analysis (verbose + reports wired in)
 # ======================================
 - bash: |
+    set -e
 
+    echo "=========================================="
     echo "Starting SonarQube Analysis"
+    echo "=========================================="
 
-- bash: |
+    echo "Working directory:"
+    pwd
 
-    echo "Starting SonarQube Analysis"
+    echo "Listing top-level files that will be scanned:"
+    find . -path ./node_modules -prune -o -path ./dist -prune -o \
+      \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -print | head -50
 
     $(SONAR_SCANNER_HOME)/bin/sonar-scanner \
       -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
       -Dsonar.projectName=SonarDemo \
       -Dsonar.sources=. \
       -Dsonar.inclusions=**/*.ts,**/*.tsx,**/*.js,**/*.jsx \
+      -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/*.test.ts,**/*.test.tsx \
+      -Dsonar.tests=. \
+      -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx \
       -Dsonar.host.url=$(SONAR_HOST_URL) \
       -Dsonar.token=$(SONAR_TOKEN) \
       -Dsonar.sourceEncoding=UTF-8 \
-      -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
+      -Dsonar.eslint.reportPaths=eslint-report.json \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.verbose=true \
+      -Dsonar.log.level=DEBUG \
+      -Dsonar.scm.provider=git \
+      -Dsonar.qualitygate.wait=true \
+      -Dsonar.qualitygate.timeout=300
 
+    echo "=========================================="
+    echo "SonarQube Analysis Complete"
+    echo "=========================================="
   displayName: Run SonarQube Scanner
+  env:
+    SONAR_HOST_URL: $(SONAR_HOST_URL)
+    SONAR_TOKEN: $(SONAR_TOKEN)
