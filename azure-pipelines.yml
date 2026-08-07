@@ -3,126 +3,94 @@ trigger:
     include:
       - main
 
+pr:
+  branches:
+    include:
+      - "*"
+
 pool:
   vmImage: ubuntu-latest
 
 variables:
   nodeVersion: '20.x'
   SCANNER_VERSION: '6.2.1.4610'
+  PROJECT_KEY: 'SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN'
+  PROJECT_NAME: 'SonarDemo'
 
 steps:
 
-# ======================================
-# Checkout Code
-# ======================================
+# Checkout
 - checkout: self
   fetchDepth: 0
-  displayName: Checkout Repository (full history for Sonar blame/history data)
 
-# ======================================
-# Install Node.js
-# ======================================
+# Node
 - task: NodeTool@0
-  displayName: Install Node.js
   inputs:
     versionSpec: $(nodeVersion)
 
-# ======================================
-# Install Dependencies
-# ======================================
+# Install
 - script: |
     npm install
   displayName: Install Dependencies
 
-# ======================================
-# ESLint Check (export JSON report for Sonar)
-# ======================================
+# ESLint
 - script: |
-    echo "Running ESLint and exporting report for SonarQube"
     npx eslint . \
       --ext .js,.jsx,.ts,.tsx \
       --format json \
       --output-file eslint-report.json || true
-    echo "ESLint report generated:"
-    ls -la eslint-report.json
-  displayName: ESLint Check
-  continueOnError: true
+  displayName: ESLint
 
-# ======================================
-# TypeScript Check
-# ======================================
+# TypeScript
 - script: |
-    npm run typecheck
-  displayName: TypeScript Check
-  continueOnError: true
+    npm run typecheck || true
+  displayName: TypeScript
 
-# ======================================
-# Run Tests with Coverage (adjust script name to match your package.json)
-# ======================================
+# Tests
 - script: |
-    echo "Running tests with coverage"
     npm run test -- --coverage || true
-    echo "Coverage output:"
-    find . -path ./node_modules -prune -o -name "lcov.info" -print
-  displayName: Run Tests with Coverage
-  continueOnError: true
+  displayName: Tests
 
-# ======================================
-# Build Application
-# ======================================
+# Build
 - script: |
     npm run build
-  displayName: Build Application
+  displayName: Build
 
-# ======================================
-# Install SonarScanner CLI
-# ======================================
+# Install jq
 - bash: |
-    set -e
+    sudo apt-get update
+    sudo apt-get install -y jq
+  displayName: Install jq
 
-    echo "Downloading SonarScanner CLI v$(SCANNER_VERSION)"
+# Install Sonar Scanner
+- bash: |
     wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$(SCANNER_VERSION)-linux-x64.zip
 
-    echo "Extracting SonarScanner"
-    unzip -q -o sonar-scanner-cli-$(SCANNER_VERSION)-linux-x64.zip
+    unzip -q sonar-scanner-cli-$(SCANNER_VERSION)-linux-x64.zip
 
-    SCANNER_HOME="$(pwd)/sonar-scanner-$(SCANNER_VERSION)-linux-x64"
-    echo "Scanner Home: $SCANNER_HOME"
+    chmod +x sonar-scanner-$(SCANNER_VERSION)-linux-x64/bin/sonar-scanner
 
-    echo "Checking scanner files"
-    ls -la $SCANNER_HOME/bin
+    echo "##vso[task.setvariable variable=SONAR_SCANNER_HOME]$(pwd)/sonar-scanner-$(SCANNER_VERSION)-linux-x64"
 
-    chmod +x $SCANNER_HOME/bin/sonar-scanner
+  displayName: Install SonarScanner
 
-    echo "Checking SonarScanner version"
-    $SCANNER_HOME/bin/sonar-scanner --version
-
-    echo "##vso[task.setvariable variable=SONAR_SCANNER_HOME]$SCANNER_HOME"
-  displayName: Install Sonar Scanner
-
-# ======================================
-# Run SonarQube Analysis (verbose + reports wired in)
-# ======================================
+# Sonar Analysis
 - bash: |
-    set -e
 
-    echo "=========================================="
-    echo "Starting SonarQube Analysis"
-    echo "=========================================="
+    EXTRA=""
 
-    echo "Working directory:"
-    pwd
-
-    echo "Listing top-level files that will be scanned:"
-    find . -path ./node_modules -prune -o -path ./dist -prune -o \
-      \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -print | head -50
+    if [ "$(Build.Reason)" = "PullRequest" ]; then
+      EXTRA="-Dsonar.pullrequest.key=$(System.PullRequest.PullRequestId) \
+             -Dsonar.pullrequest.branch=$(System.PullRequest.SourceBranchName) \
+             -Dsonar.pullrequest.base=$(System.PullRequest.TargetBranchName)"
+    fi
 
     $(SONAR_SCANNER_HOME)/bin/sonar-scanner \
-      -Dsonar.projectKey=SonarDemo_SonarDemo_AZ_WX5cn3SoOKPclkuXN \
-      -Dsonar.projectName=SonarDemo \
+      -Dsonar.projectKey=$(PROJECT_KEY) \
+      -Dsonar.projectName=$(PROJECT_NAME) \
       -Dsonar.sources=. \
       -Dsonar.inclusions=**/*.ts,**/*.tsx,**/*.js,**/*.jsx \
-      -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/*.test.ts,**/*.test.tsx \
+      -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/** \
       -Dsonar.tests=. \
       -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx \
       -Dsonar.host.url=$(SONAR_HOST_URL) \
@@ -131,16 +99,67 @@ steps:
       -Dsonar.eslint.reportPaths=eslint-report.json \
       -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
       -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info \
-      -Dsonar.verbose=true \
-      -Dsonar.log.level=DEBUG \
-      -Dsonar.scm.provider=git \
       -Dsonar.qualitygate.wait=true \
-      -Dsonar.qualitygate.timeout=300
+      -Dsonar.qualitygate.timeout=300 \
+      $EXTRA
 
-    echo "=========================================="
-    echo "SonarQube Analysis Complete"
-    echo "=========================================="
-  displayName: Run SonarQube Scanner
+  displayName: SonarQube Scan
+
+# Post PR Comment
+- bash: |
+
+    if [ "$(Build.Reason)" != "PullRequest" ]; then
+      echo "Not a Pull Request."
+      exit 0
+    fi
+
+    STATUS=$(curl -s -u $(SONAR_TOKEN): \
+      "$(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(PROJECT_KEY)" \
+      | jq -r '.projectStatus.status')
+
+    COVERAGE=$(curl -s -u $(SONAR_TOKEN): \
+      "$(SONAR_HOST_URL)/api/measures/component?component=$(PROJECT_KEY)&metricKeys=coverage" \
+      | jq -r '.component.measures[0].value')
+
+    BUGS=$(curl -s -u $(SONAR_TOKEN): \
+      "$(SONAR_HOST_URL)/api/issues/search?componentKeys=$(PROJECT_KEY)&types=BUG" \
+      | jq '.total')
+
+    VULN=$(curl -s -u $(SONAR_TOKEN): \
+      "$(SONAR_HOST_URL)/api/issues/search?componentKeys=$(PROJECT_KEY)&types=VULNERABILITY" \
+      | jq '.total')
+
+    SMELLS=$(curl -s -u $(SONAR_TOKEN): \
+      "$(SONAR_HOST_URL)/api/issues/search?componentKeys=$(PROJECT_KEY)&types=CODE_SMELL" \
+      | jq '.total')
+
+    BODY=$(cat <<EOF
+{
+  "comments":[
+    {
+      "parentCommentId":0,
+      "content":"## SonarQube Analysis\n\n**Quality Gate:** $STATUS\n\n|Metric|Value|\n|---|---|\n|Coverage|$COVERAGE%|\n|Bugs|$BUGS|\n|Vulnerabilities|$VULN|\n|Code Smells|$SMELLS|\n\n[Open SonarQube]($(SONAR_HOST_URL)/dashboard?id=$(PROJECT_KEY))",
+      "commentType":1
+    }
+  ],
+  "status":1
+}
+EOF
+)
+
+    curl \
+      -X POST \
+      -H "Authorization: Bearer $(System.AccessToken)" \
+      -H "Content-Type: application/json" \
+      -d "$BODY" \
+      "$(System.CollectionUri)$(System.TeamProject)/_apis/git/repositories/$(Build.Repository.ID)/pullRequests/$(System.PullRequest.PullRequestId)/threads?api-version=7.1-preview.1"
+
+    if [ "$STATUS" = "ERROR" ]; then
+      echo "Quality Gate Failed"
+      exit 1
+    fi
+
+  displayName: Post Sonar Report to PR
+
   env:
-    SONAR_HOST_URL: $(SONAR_HOST_URL)
-    SONAR_TOKEN: $(SONAR_TOKEN)
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
