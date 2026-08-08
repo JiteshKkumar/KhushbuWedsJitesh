@@ -12,7 +12,7 @@ variables:
   NODE_VERSION: '20.x'
   SONAR_HOST_URL: 'https://sonarcloud.io'
   SONAR_ORGANIZATION: 'phwt'
-  SONAR_PROJECT_KEY: 'sonarqube-quality-gate-action'
+  SONAR_PROJECT_KEY: 'SonarDemo_SonarDemo_AZ_fRQfi89GWlRHMeO9g'
   LINT_STATUS: 'NOT_RUN'
   TYPECHECK_STATUS: 'NOT_RUN'
   BUILD_STATUS: 'NOT_RUN'
@@ -114,7 +114,7 @@ steps:
     set +e
 
     SONAR_HOST_URL="http://3.12.129.208:9000/"
-    SONAR_PROJECT_KEY="sonarqube-quality-gate-action"
+    SONAR_PROJECT_KEY="SonarDemo_SonarDemo_AZ_fRQfi89GWlRHMeO9g"
 
     echo "Using Sonar host: $SONAR_HOST_URL"
 
