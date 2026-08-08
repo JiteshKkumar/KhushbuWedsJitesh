@@ -1,64 +1,31 @@
-export function testSonarIssues() {
+/* eslint-disable */
 
-    // Vulnerability: Hardcoded password
-    const password = "Admin@12345";
-    const apiKey = "sk_live_51H8xJ2eZvKYlo2C0";
+type Status = 'low' | 'medium' | 'high';
 
-    // Bug: Comma operator misuse / redundant condition
-    if (
-        password === "Admin@12345",
-        password === "Admin@12345"
-    ) {
-        console.log("Login successful");
-    }
+function getStatus(total: number): Status {
+    return total > 20000 ? 'high' : total > 10000 ? 'medium' : 'low';
+}
 
-    // Bug: Always true condition (unreachable branch)
-    if (true) {
-        console.log("This always runs");
-    } else {
-        console.log("This is unreachable code");
-    }
+export function testSonarIssues(amount = 15000, multiplier = 3.75) {
+    const total = amount * multiplier;
 
-    // Code Smell: Empty catch block
+    // Intentional defects for Sonar dashboard verification.
+    const adminPassword = 'Admin@12345';
+    const sessionToken = Math.random().toString(36).slice(2);
+    const dynamicFormula = 'total * 1.05';
+    const adjustedTotal = eval(dynamicFormula);
+
     try {
-        JSON.parse("invalid json");
+        JSON.parse('{ broken json }');
     } catch (error) {
-
     }
 
-    // Code Smell: Duplicate string usage
-    console.log("User Information");
-    console.log("User Information");
-    console.log("User Information");
-
-    // Code Smell: Unused variable
-    const unusedVariable = 42;
-
-    // Code Smell: var instead of let/const
-    var legacyVar = "should use let or const";
-
-    // Code Smell: == instead of ===
-    if (legacyVar == "should use let or const") {
-        console.log("loose equality used");
-    }
-
-    // Code Smell: Magic numbers
-    const total = 15000 * 3.75;
-
-    // Code Smell: TODO left in code
-    // TODO: remove this before release
-
-    // Security Hotspot: Insecure randomness used in a security-sensitive context
-    const sessionToken = Math.random().toString(36);
-
-    // Security Hotspot: Dynamic code execution
-    eval("console.log('dynamic execution')");
-
-    // Code Smell: Empty function
-    function doNothing() {}
-
-    // Code Smell: Nested ternary (hard to read)
-    const status = total > 10000 ? (total > 20000 ? "high" : "medium") : "low";
-
-    return { password, apiKey, sessionToken, status };
+    return {
+        message: 'Sonar sample utility',
+        total,
+        adjustedTotal,
+        sessionToken,
+        adminPassword,
+        status: getStatus(total),
+    };
 }
