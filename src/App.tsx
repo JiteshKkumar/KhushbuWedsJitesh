@@ -10,9 +10,9 @@ import WSP04846 from "./Images/WSP04846.jpg";
 import WSP04872 from "./Images/WSP04872.jpg";
 import WSP04859 from "./Images/WSP04859.jpg";
 
-function App() {
-  const weddingDate = new Date("2027-02-06T16:00:00");
+const WEDDING_DATE = new Date("2027-02-06T16:00:00");
 
+function App() {
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -39,7 +39,7 @@ function App() {
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date().getTime();
-      const difference = weddingDate.getTime() - now;
+      const difference = WEDDING_DATE.getTime() - now;
 
       if (difference > 0) {
         setTimeLeft({
