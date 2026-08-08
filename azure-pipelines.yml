@@ -161,8 +161,8 @@ steps:
     set +e
     node <<'NODE'
     (async () => {
-  const fs = await import('node:fs');
-  const https = await import('node:https');
+      const fs = await import('node:fs');
+      const https = await import('node:https');
 
       const setVariable = (name, value) => {
         console.log(`##vso[task.setvariable variable=${name}]${value}`);
