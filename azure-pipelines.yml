@@ -79,99 +79,99 @@ steps:
 - script: |
     set -e
     node <<'NODE'
-  (async () => {
-    const fs = require('fs');
-    const https = require('https');
+    (async () => {
+      const fs = require('fs');
+      const https = require('https');
 
-    const token = process.env.SONAR_TOKEN;
-    if (!token) {
-      throw new Error('SONAR_TOKEN is not set. Add SONAR_TOKEN as a secret pipeline variable.');
-    }
+      const token = process.env.SONAR_TOKEN;
+      if (!token) {
+        throw new Error('SONAR_TOKEN is not set. Add SONAR_TOKEN as a secret pipeline variable.');
+      }
 
-    const reportPath = '.scannerwork/report-task.txt';
-    if (!fs.existsSync(reportPath)) {
-      throw new Error('Sonar scanner report-task.txt was not found.');
-    }
+      const reportPath = '.scannerwork/report-task.txt';
+      if (!fs.existsSync(reportPath)) {
+        throw new Error('Sonar scanner report-task.txt was not found.');
+      }
 
-    const reportData = fs.readFileSync(reportPath, 'utf8');
-    const map = Object.fromEntries(
-      reportData
-        .split(/\r?\n/)
-        .filter(Boolean)
-        .map((line) => {
-          const idx = line.indexOf('=');
-          return [line.slice(0, idx), line.slice(idx + 1)];
-        })
-    );
+      const reportData = fs.readFileSync(reportPath, 'utf8');
+      const map = Object.fromEntries(
+        reportData
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map((line) => {
+            const idx = line.indexOf('=');
+            return [line.slice(0, idx), line.slice(idx + 1)];
+          })
+      );
 
-    const ceTaskUrl = map.ceTaskUrl;
-    if (!ceTaskUrl) {
-      throw new Error('ceTaskUrl missing from report-task.txt');
-    }
+      const ceTaskUrl = map.ceTaskUrl;
+      if (!ceTaskUrl) {
+        throw new Error('ceTaskUrl missing from report-task.txt');
+      }
 
-    const authHeader = 'Basic ' + Buffer.from(`${token}:`).toString('base64');
+      const authHeader = 'Basic ' + Buffer.from(`${token}:`).toString('base64');
 
-    const requestJson = (url) =>
-      new Promise((resolve, reject) => {
-        const req = https.get(
-          url,
-          {
-            headers: {
-              Authorization: authHeader,
+      const requestJson = (url) =>
+        new Promise((resolve, reject) => {
+          const req = https.get(
+            url,
+            {
+              headers: {
+                Authorization: authHeader,
+              },
             },
-          },
-          (res) => {
-            let body = '';
-            res.on('data', (chunk) => (body += chunk));
-            res.on('end', () => {
-              if (res.statusCode < 200 || res.statusCode >= 300) {
-                return reject(new Error(`Request failed (${res.statusCode}): ${url}\n${body}`));
-              }
-              try {
-                resolve(JSON.parse(body));
-              } catch (err) {
-                reject(new Error(`Invalid JSON from ${url}: ${err.message}`));
-              }
-            });
-          }
-        );
-        req.on('error', reject);
-      });
+            (res) => {
+              let body = '';
+              res.on('data', (chunk) => (body += chunk));
+              res.on('end', () => {
+                if (res.statusCode < 200 || res.statusCode >= 300) {
+                  return reject(new Error(`Request failed (${res.statusCode}): ${url}\n${body}`));
+                }
+                try {
+                  resolve(JSON.parse(body));
+                } catch (err) {
+                  reject(new Error(`Invalid JSON from ${url}: ${err.message}`));
+                }
+              });
+            }
+          );
+          req.on('error', reject);
+        });
 
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    let analysisId = null;
-    for (let attempt = 1; attempt <= 30; attempt++) {
-      const ce = await requestJson(ceTaskUrl);
-      const status = ce.task && ce.task.status;
-      console.log(`CE task status [${attempt}/30]: ${status}`);
+      let analysisId = null;
+      for (let attempt = 1; attempt <= 30; attempt++) {
+        const ce = await requestJson(ceTaskUrl);
+        const status = ce.task && ce.task.status;
+        console.log(`CE task status [${attempt}/30]: ${status}`);
 
-      if (status === 'SUCCESS') {
-        analysisId = ce.task.analysisId;
-        break;
+        if (status === 'SUCCESS') {
+          analysisId = ce.task.analysisId;
+          break;
+        }
+
+        if (status === 'FAILED' || status === 'CANCELED') {
+          throw new Error(`Sonar background task ended with status: ${status}`);
+        }
+
+        await sleep(5000);
       }
 
-      if (status === 'FAILED' || status === 'CANCELED') {
-        throw new Error(`Sonar background task ended with status: ${status}`);
+      if (!analysisId) {
+        throw new Error('Timed out waiting for Sonar analysis to complete.');
       }
 
-      await sleep(5000);
-    }
+      const qualityGateUrl = `${process.env.SONAR_HOST_URL}/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
+      const qg = await requestJson(qualityGateUrl);
+      const status = qg.projectStatus && qg.projectStatus.status;
+      console.log(`Quality Gate: ${status}`);
+      console.log(JSON.stringify(qg.projectStatus, null, 2));
 
-    if (!analysisId) {
-      throw new Error('Timed out waiting for Sonar analysis to complete.');
-    }
-
-    const qualityGateUrl = `${process.env.SONAR_HOST_URL}/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
-    const qg = await requestJson(qualityGateUrl);
-    const status = qg.projectStatus && qg.projectStatus.status;
-    console.log(`Quality Gate: ${status}`);
-    console.log(JSON.stringify(qg.projectStatus, null, 2));
-
-    if (status !== 'OK') {
-      process.exitCode = 1;
-      throw new Error(`Quality gate failed with status: ${status}`);
-    }
+      if (status !== 'OK') {
+        process.exitCode = 1;
+        throw new Error(`Quality gate failed with status: ${status}`);
+      }
     })().catch((err) => {
       console.error(err.message || err);
       process.exit(1);
