@@ -113,19 +113,22 @@ steps:
 - script: |
     set +e
 
-    echo "Using Sonar host: $(SONAR_HOST_URL)"
+    SONAR_HOST_URL="https://sonarcloud.io"
+    SONAR_ORGANIZATION="phwt"
+    SONAR_PROJECT_KEY="sonarqube-quality-gate-action"
+
+    echo "Using Sonar host: $SONAR_HOST_URL"
 
     SONAR_ARGS=(
-      "-Dsonar.host.url=$(SONAR_HOST_URL)"
-      "-Dsonar.projectKey=$(SONAR_PROJECT_KEY)"
+      "-Dsonar.host.url=$SONAR_HOST_URL"
+      "-Dsonar.projectKey=$SONAR_PROJECT_KEY"
       "-Dsonar.token=$(SONAR_TOKEN)"
       "-Dsonar.sources=src"
       "-Dsonar.cpd.exclusions=**/__tests__/*.ts"
     )
 
-    if [[ "$(SONAR_HOST_URL)" == *"sonarcloud.io"* ]]; then
-      SONAR_ARGS+=("-Dsonar.organization=$(SONAR_ORGANIZATION)")
-    fi
+    SONAR_ARGS+=("-Dsonar.organization=$SONAR_ORGANIZATION")
+    SONAR_ARGS+=("-Dsonar.verbose=true")
 
     if [ -f "coverage/lcov.info" ]; then
       SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
@@ -166,6 +169,7 @@ steps:
 
 - script: |
     set +e
+    SONAR_HOST_URL="https://sonarcloud.io"
     node <<'NODE'
     (async () => {
       const fs = await import('node:fs');
@@ -266,7 +270,7 @@ steps:
         return;
       }
 
-      const qualityGateUrl = `${process.env.SONAR_HOST_URL}/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
+      const qualityGateUrl = `https://sonarcloud.io/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
       const qg = await requestJson(qualityGateUrl);
       const status = qg.projectStatus && qg.projectStatus.status;
       console.log(`Quality Gate: ${status}`);
@@ -290,7 +294,6 @@ steps:
   displayName: 'Wait for quality gate result'
   condition: and(succeededOrFailed(), eq(variables['SONAR_SCAN_STATUS'], 'PASS'))
   env:
-    SONAR_HOST_URL: $(SONAR_HOST_URL)
     SONAR_TOKEN: $(SONAR_TOKEN)
 
 - script: |
@@ -334,19 +337,19 @@ steps:
       const buildUrl = `${process.env.SYSTEM_COLLECTIONURI}${process.env.SYSTEM_TEAMPROJECT}/_build/results?buildId=${process.env.BUILD_BUILDID}&view=results`;
       const body = [
         marker,
-        '## PR Quality Report',
+        '## PR Quality Report ✨',
         '',
-        `Overall: **${overall}**`,
+        `Overall: **${overall}** ${overall === 'PASS' ? '✅' : '❌'}`,
         '',
         '| Check | Status |',
         '| --- | --- |',
-        `| Lint | ${statuses.lint} |`,
-        `| Typecheck | ${statuses.typecheck} |`,
-        `| Build | ${statuses.build} |`,
-        `| Sonar Scan | ${statuses.sonarScan} |`,
-        `| Sonar Quality Gate | ${statuses.qualityGate} |`,
+        `| 🧹 Lint | ${statuses.lint} |`,
+        `| 🧪 Typecheck | ${statuses.typecheck} |`,
+        `| 🏗️ Build | ${statuses.build} |`,
+        `| 🔎 Sonar Scan | ${statuses.sonarScan} |`,
+        `| 🚦 Sonar Quality Gate | ${statuses.qualityGate} |`,
         '',
-        `Build details: ${buildUrl}`,
+        `Build details: ${buildUrl} 📋`,
       ].join('\n');
 
       const auth = `Basic ${Buffer.from(`${token}:x-oauth-basic`).toString('base64')}`;
