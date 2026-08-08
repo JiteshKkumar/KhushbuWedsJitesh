@@ -160,7 +160,9 @@ steps:
     node <<'NODE'
     (async () => {
       const fs = await import('node:fs');
+      const http = await import('node:http');
       const https = await import('node:https');
+      const { URL } = await import('node:url');
 
       const setVariable = (name, value) => {
         console.log(`##vso[task.setvariable variable=${name}]${value}`);
@@ -205,8 +207,10 @@ steps:
 
       const requestJson = (url) =>
         new Promise((resolve, reject) => {
-          const req = https.get(
-            url,
+          const parsedUrl = new URL(url);
+          const client = parsedUrl.protocol === 'http:' ? http : https;
+          const req = client.get(
+            parsedUrl,
             {
               headers: {
                 Authorization: authHeader,
