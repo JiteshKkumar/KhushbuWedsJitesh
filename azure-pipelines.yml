@@ -15,6 +15,7 @@ variables:
   SONAR_ORGANIZATION: 'phwt'
   SONAR_PROJECT_KEY: 'SonarDemo_SonarDemo_AZ_fRQfi89GWlRHMeO9g'
   LINT_STATUS: 'NOT_RUN'
+  TEST_STATUS: 'NOT_RUN'
   TYPECHECK_STATUS: 'NOT_RUN'
   BUILD_STATUS: 'NOT_RUN'
   SONAR_SCAN_STATUS: 'NOT_RUN'
@@ -81,6 +82,7 @@ steps:
     set +e
 
     lint_status="PASS"
+    test_status="PASS"
     typecheck_status="PASS"
     build_status="PASS"
     failed="false"
@@ -97,6 +99,12 @@ steps:
       failed="true"
     fi
 
+    npm run test:coverage > test.log 2>&1
+    if [ "$?" -ne 0 ]; then
+      test_status="FAIL"
+      failed="true"
+    fi
+
     npm run build > build.log 2>&1
     if [ "$?" -ne 0 ]; then
       build_status="FAIL"
@@ -104,10 +112,12 @@ steps:
     fi
 
     echo "Lint: $lint_status"
+    echo "Test: $test_status"
     echo "Typecheck: $typecheck_status"
     echo "Build: $build_status"
 
     echo "##vso[task.setvariable variable=LINT_STATUS]$lint_status"
+    echo "##vso[task.setvariable variable=TEST_STATUS]$test_status"
     echo "##vso[task.setvariable variable=TYPECHECK_STATUS]$typecheck_status"
     echo "##vso[task.setvariable variable=BUILD_STATUS]$build_status"
     echo "##vso[task.setvariable variable=QUALITY_CHECKS_FAILED]$failed"
@@ -133,9 +143,16 @@ steps:
 
     SONAR_ARGS+=("-Dsonar.verbose=true")
 
-    if [ -f "coverage/lcov.info" ]; then
-      SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
+    if [ ! -f "coverage/lcov.info" ]; then
+      echo "Coverage report coverage/lcov.info is missing."
+      echo "##vso[task.setvariable variable=SONAR_SCAN_STATUS]FAIL"
+      echo "##vso[task.setvariable variable=SONAR_SCAN_FAILED]true"
+      echo "##vso[task.setvariable variable=SONAR_QG_STATUS]NOT_AVAILABLE"
+      echo "##vso[task.setvariable variable=SONAR_QG_FAILED]true"
+      exit 0
     fi
+
+    SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
 
     npx --yes sonar-scanner "${SONAR_ARGS[@]}" 2>&1 | tee sonar-scan.log
     scan_exit=${PIPESTATUS[0]}
@@ -355,6 +372,7 @@ steps:
       const marker = '<!-- quality-gate-report -->';
       const statuses = {
         lint: process.env.LINT_STATUS || 'NOT_RUN',
+        test: process.env.TEST_STATUS || 'NOT_RUN',
         typecheck: process.env.TYPECHECK_STATUS || 'NOT_RUN',
         build: process.env.BUILD_STATUS || 'NOT_RUN',
         sonarScan: process.env.SONAR_SCAN_STATUS || 'NOT_RUN',
@@ -381,6 +399,7 @@ steps:
         '| Check | Status |',
         '| --- | --- |',
         `| 🧹 Lint | ${statuses.lint} |`,
+        `| ✅ Tests + Coverage | ${statuses.test} |`,
         `| 🧪 Typecheck | ${statuses.typecheck} |`,
         `| 🏗️ Build | ${statuses.build} |`,
         `| 🔎 Sonar Scan | ${statuses.sonarScan} |`,
@@ -456,6 +475,7 @@ steps:
     GITHUB_TOKEN: $(GITHUB_TOKEN)
     BUILD_REPOSITORY_URI: $(Build.Repository.Uri)
     LINT_STATUS: $(LINT_STATUS)
+    TEST_STATUS: $(TEST_STATUS)
     TYPECHECK_STATUS: $(TYPECHECK_STATUS)
     BUILD_STATUS: $(BUILD_STATUS)
     SONAR_SCAN_STATUS: $(SONAR_SCAN_STATUS)
@@ -476,6 +496,7 @@ steps:
     if [ "$(QUALITY_CHECKS_FAILED)" = "true" ] || [ "$(SONAR_SCAN_FAILED)" = "true" ] || [ "$(SONAR_QG_FAILED)" = "true" ]; then
       echo "Quality gate failed."
       echo "LINT_STATUS=$(LINT_STATUS)"
+      echo "TEST_STATUS=$(TEST_STATUS)"
       echo "TYPECHECK_STATUS=$(TYPECHECK_STATUS)"
       echo "BUILD_STATUS=$(BUILD_STATUS)"
       echo "SONAR_SCAN_STATUS=$(SONAR_SCAN_STATUS)"
