@@ -113,8 +113,7 @@ steps:
 - script: |
     set +e
 
-    SONAR_HOST_URL="https://sonarcloud.io"
-    SONAR_ORGANIZATION="phwt"
+    SONAR_HOST_URL="http://3.12.129.208:9000/"
     SONAR_PROJECT_KEY="sonarqube-quality-gate-action"
 
     echo "Using Sonar host: $SONAR_HOST_URL"
@@ -122,12 +121,11 @@ steps:
     SONAR_ARGS=(
       "-Dsonar.host.url=$SONAR_HOST_URL"
       "-Dsonar.projectKey=$SONAR_PROJECT_KEY"
-      "-Dsonar.token=$(SONAR_TOKEN)"
+      "-Dsonar.login=$(SONAR_TOKEN)"
       "-Dsonar.sources=src"
       "-Dsonar.cpd.exclusions=**/__tests__/*.ts"
     )
 
-    SONAR_ARGS+=("-Dsonar.organization=$SONAR_ORGANIZATION")
     SONAR_ARGS+=("-Dsonar.verbose=true")
 
     if [ -f "coverage/lcov.info" ]; then
@@ -169,7 +167,7 @@ steps:
 
 - script: |
     set +e
-    SONAR_HOST_URL="https://sonarcloud.io"
+    SONAR_HOST_URL="http://3.12.129.208:9000/"
     node <<'NODE'
     (async () => {
       const fs = await import('node:fs');
@@ -270,7 +268,7 @@ steps:
         return;
       }
 
-      const qualityGateUrl = `https://sonarcloud.io/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
+      const qualityGateUrl = `http://3.12.129.208:9000/api/qualitygates/project_status?analysisId=${encodeURIComponent(analysisId)}`;
       const qg = await requestJson(qualityGateUrl);
       const status = qg.projectStatus && qg.projectStatus.status;
       console.log(`Quality Gate: ${status}`);
