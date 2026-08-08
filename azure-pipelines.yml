@@ -23,8 +23,38 @@ variables:
   SONAR_QG_FAILED: 'false'
 
 steps:
-- checkout: self
-  fetchDepth: 0
+- checkout: none
+
+- script: |
+    set -e
+
+    if [ -z "$(GITHUB_TOKEN)" ]; then
+      echo "GITHUB_TOKEN secret variable is required for repository checkout."
+      exit 1
+    fi
+
+    repo_uri="$(Build.Repository.Uri)"
+    source_ref="$(Build.SourceBranch)"
+
+    if [ "$(Build.Reason)" = "PullRequest" ] && [ -n "${SYSTEM_PULLREQUEST_SOURCEBRANCH}" ]; then
+      source_ref="${SYSTEM_PULLREQUEST_SOURCEBRANCH}"
+    fi
+
+    auth_repo_uri="${repo_uri/https:\/\//https:\/\/x-access-token:$(GITHUB_TOKEN)@}"
+
+    rm -rf "$(Build.SourcesDirectory)"
+    mkdir -p "$(Build.SourcesDirectory)"
+
+    git init "$(Build.SourcesDirectory)"
+    cd "$(Build.SourcesDirectory)"
+    git remote add origin "$auth_repo_uri"
+    git fetch --force --prune origin "$source_ref"
+    git checkout -B ci-build FETCH_HEAD
+
+    echo "Checked out $source_ref from $repo_uri"
+  displayName: 'Checkout source branch from GitHub'
+  env:
+    GITHUB_TOKEN: $(GITHUB_TOKEN)
 
 - task: NodeTool@0
   displayName: 'Use Node.js $(NODE_VERSION)'
