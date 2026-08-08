@@ -18,6 +18,9 @@ variables:
   BUILD_STATUS: 'NOT_RUN'
   SONAR_SCAN_STATUS: 'NOT_RUN'
   SONAR_QG_STATUS: 'NOT_RUN'
+  SONAR_OPEN_ISSUES: '0'
+  SONAR_OPEN_HOTSPOTS: '0'
+  FAIL_ON_ANY_SONAR_FINDING: 'true'
   QUALITY_CHECKS_FAILED: 'false'
   SONAR_SCAN_FAILED: 'false'
   SONAR_QG_FAILED: 'false'
@@ -273,6 +276,29 @@ steps:
         return;
       }
 
+      const projectKey = 'SonarDemo_SonarDemo_AZ_fRQfi89GWlRHMeO9g';
+      const issuesUrl = `http://3.12.129.208:9000/api/issues/search?componentKeys=${encodeURIComponent(projectKey)}&resolved=false&ps=1`;
+      const hotspotsUrl = `http://3.12.129.208:9000/api/hotspots/search?projectKey=${encodeURIComponent(projectKey)}&ps=1`;
+
+      const issuesResponse = await requestJson(issuesUrl);
+      const hotspotsResponse = await requestJson(hotspotsUrl);
+
+      const openIssues = Number(issuesResponse.total || 0);
+      const openHotspots = Number(
+        (hotspotsResponse.paging && hotspotsResponse.paging.total) || hotspotsResponse.total || 0
+      );
+
+      setVariable('SONAR_OPEN_ISSUES', String(openIssues));
+      setVariable('SONAR_OPEN_HOTSPOTS', String(openHotspots));
+      console.log(`Open Sonar issues: ${openIssues}`);
+      console.log(`Open Sonar hotspots: ${openHotspots}`);
+
+      if ((process.env.FAIL_ON_ANY_SONAR_FINDING || 'false') === 'true' && (openIssues > 0 || openHotspots > 0)) {
+        setVariable('SONAR_QG_STATUS', 'FAIL_OPEN_FINDINGS');
+        setVariable('SONAR_QG_FAILED', 'true');
+        return;
+      }
+
       setVariable('SONAR_QG_FAILED', 'false');
     })().catch((err) => {
       console.log('##vso[task.setvariable variable=SONAR_QG_STATUS]ERROR');
@@ -285,6 +311,7 @@ steps:
   displayName: 'Wait for quality gate result'
   condition: and(succeededOrFailed(), eq(variables['SONAR_SCAN_STATUS'], 'PASS'))
   env:
+    FAIL_ON_ANY_SONAR_FINDING: $(FAIL_ON_ANY_SONAR_FINDING)
     SONAR_TOKEN: $(SONAR_TOKEN)
 
 - script: |
@@ -316,6 +343,8 @@ steps:
         build: process.env.BUILD_STATUS || 'NOT_RUN',
         sonarScan: process.env.SONAR_SCAN_STATUS || 'NOT_RUN',
         qualityGate: process.env.SONAR_QG_STATUS || 'NOT_RUN',
+        openIssues: process.env.SONAR_OPEN_ISSUES || '0',
+        openHotspots: process.env.SONAR_OPEN_HOTSPOTS || '0',
       };
 
       const overallFailed =
@@ -339,6 +368,8 @@ steps:
         `| 🏗️ Build | ${statuses.build} |`,
         `| 🔎 Sonar Scan | ${statuses.sonarScan} |`,
         `| 🚦 Sonar Quality Gate | ${statuses.qualityGate} |`,
+        `| 🐞 Open Sonar Issues | ${statuses.openIssues} |`,
+        `| 🔥 Open Sonar Hotspots | ${statuses.openHotspots} |`,
         '',
         `Build details: ${buildUrl} 📋`,
       ].join('\n');
@@ -411,6 +442,8 @@ steps:
     BUILD_STATUS: $(BUILD_STATUS)
     SONAR_SCAN_STATUS: $(SONAR_SCAN_STATUS)
     SONAR_QG_STATUS: $(SONAR_QG_STATUS)
+    SONAR_OPEN_ISSUES: $(SONAR_OPEN_ISSUES)
+    SONAR_OPEN_HOTSPOTS: $(SONAR_OPEN_HOTSPOTS)
     QUALITY_CHECKS_FAILED: $(QUALITY_CHECKS_FAILED)
     SONAR_SCAN_FAILED: $(SONAR_SCAN_FAILED)
     SONAR_QG_FAILED: $(SONAR_QG_FAILED)
@@ -428,6 +461,8 @@ steps:
       echo "BUILD_STATUS=$(BUILD_STATUS)"
       echo "SONAR_SCAN_STATUS=$(SONAR_SCAN_STATUS)"
       echo "SONAR_QG_STATUS=$(SONAR_QG_STATUS)"
+      echo "SONAR_OPEN_ISSUES=$(SONAR_OPEN_ISSUES)"
+      echo "SONAR_OPEN_HOTSPOTS=$(SONAR_OPEN_HOTSPOTS)"
       exit 1
     fi
     echo "Quality gate passed."
