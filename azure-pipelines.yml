@@ -132,13 +132,6 @@ steps:
       SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
     fi
 
-    SONAR_BRANCH_NAME="$(Build.SourceBranchName)"
-    if [ "$(Build.Reason)" = "PullRequest" ] && [ -n "${SYSTEM_PULLREQUEST_SOURCEBRANCH}" ]; then
-      SONAR_BRANCH_NAME="${SYSTEM_PULLREQUEST_SOURCEBRANCH#refs/heads/}"
-    fi
-
-    SONAR_ARGS+=("-Dsonar.branch.name=$SONAR_BRANCH_NAME")
-
     npx --yes sonar-scanner "${SONAR_ARGS[@]}" 2>&1 | tee sonar-scan.log
     scan_exit=${PIPESTATUS[0]}
 
