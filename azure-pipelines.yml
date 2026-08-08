@@ -113,14 +113,19 @@ steps:
 - script: |
     set +e
 
+    echo "Using Sonar host: $(SONAR_HOST_URL)"
+
     SONAR_ARGS=(
       "-Dsonar.host.url=$(SONAR_HOST_URL)"
-      "-Dsonar.organization=$(SONAR_ORGANIZATION)"
       "-Dsonar.projectKey=$(SONAR_PROJECT_KEY)"
       "-Dsonar.token=$(SONAR_TOKEN)"
       "-Dsonar.sources=src"
       "-Dsonar.cpd.exclusions=**/__tests__/*.ts"
     )
+
+    if [[ "$(SONAR_HOST_URL)" == *"sonarcloud.io"* ]]; then
+      SONAR_ARGS+=("-Dsonar.organization=$(SONAR_ORGANIZATION)")
+    fi
 
     if [ -f "coverage/lcov.info" ]; then
       SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
@@ -137,8 +142,8 @@ steps:
       SONAR_ARGS+=("-Dsonar.branch.name=$(Build.SourceBranchName)")
     fi
 
-    npx --yes sonar-scanner "${SONAR_ARGS[@]}"
-    scan_exit=$?
+    npx --yes sonar-scanner "${SONAR_ARGS[@]}" 2>&1 | tee sonar-scan.log
+    scan_exit=${PIPESTATUS[0]}
 
     if [ "$scan_exit" -ne 0 ]; then
       echo "##vso[task.setvariable variable=SONAR_SCAN_STATUS]FAIL"
@@ -146,6 +151,8 @@ steps:
       echo "##vso[task.setvariable variable=SONAR_QG_STATUS]NOT_AVAILABLE"
       echo "##vso[task.setvariable variable=SONAR_QG_FAILED]true"
       echo "Sonar scan failed with exit code $scan_exit"
+      echo "Last Sonar scan log lines:"
+      tail -n 40 sonar-scan.log || true
       exit 0
     fi
 
