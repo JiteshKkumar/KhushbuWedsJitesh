@@ -132,16 +132,12 @@ steps:
       SONAR_ARGS+=("-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info")
     fi
 
-    if [ "$(Build.Reason)" = "PullRequest" ]; then
-      PR_BRANCH="${SYSTEM_PULLREQUEST_SOURCEBRANCH#refs/heads/}"
-      BASE_BRANCH="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
-      PR_KEY="${SYSTEM_PULLREQUEST_PULLREQUESTID:-$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER}"
-      SONAR_ARGS+=("-Dsonar.pullrequest.key=$PR_KEY")
-      SONAR_ARGS+=("-Dsonar.pullrequest.branch=$PR_BRANCH")
-      SONAR_ARGS+=("-Dsonar.pullrequest.base=$BASE_BRANCH")
-    else
-      SONAR_ARGS+=("-Dsonar.branch.name=$(Build.SourceBranchName)")
+    SONAR_BRANCH_NAME="$(Build.SourceBranchName)"
+    if [ "$(Build.Reason)" = "PullRequest" ] && [ -n "${SYSTEM_PULLREQUEST_SOURCEBRANCH}" ]; then
+      SONAR_BRANCH_NAME="${SYSTEM_PULLREQUEST_SOURCEBRANCH#refs/heads/}"
     fi
+
+    SONAR_ARGS+=("-Dsonar.branch.name=$SONAR_BRANCH_NAME")
 
     npx --yes sonar-scanner "${SONAR_ARGS[@]}" 2>&1 | tee sonar-scan.log
     scan_exit=${PIPESTATUS[0]}
