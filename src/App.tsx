@@ -1,14 +1,24 @@
 import { useState, useEffect, useRef } from "react";
-import { Heart, Calendar, MapPin, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Car, Clock, Heart, MailOpen, MapPin, Music2, Volume2, VolumeX } from "lucide-react";
 
 import weddingMusic from "./music/wedding.mp3";
 
 // ✅ Import Local Images
-import WSP04740 from "./Images/WSP04740.jpg";
-import WSP04836 from "./Images/WSP04836.jpg";
-import WSP04846 from "./Images/WSP04846.jpg";
-import WSP04872 from "./Images/WSP04872.jpg";
-import WSP04859 from "./Images/WSP04859.jpg";
+import WSP04740 from "./Images/optimized/WSP04740.webp";
+import WSP04836 from "./Images/optimized/WSP04836.webp";
+import WSP04846 from "./Images/optimized/WSP04846.webp";
+import WSP04872 from "./Images/optimized/WSP04872.webp";
+import WSP04859 from "./Images/optimized/WSP04859.webp";
+import Ganeshji from "./Images/optimized/Ganeshji.png";
+import Hanuman from "./Images/optimized/Hanuman.png";
+import Elephant from "./Images/optimized/elephant.png";
+import WeddingFire from "./Images/optimized/wedding_fire.png";
+import Reception from "./Images/optimized/reception.png";
+import Sangeet from "./Images/optimized/sangeet.png";
+import Mandap from "./Images/optimized/03_mandap.png";
+import WeddingCar from "./Images/optimized/wedding_car.png";
+import Bride from "./Images/optimized/bride.png";
+import MarigoldToran from "./Images/optimized/marigold_toran.png";
 
 const WEDDING_DATE = new Date("2027-02-06T16:00:00");
 
@@ -23,6 +33,40 @@ function App() {
     // 🎵 Music
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showInvitation, setShowInvitation] = useState(true);
+  const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  let sparkleId = useRef(0);
+
+  const createSparkles = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const newSparkles = Array.from({ length: 12 }, () => {
+      const angle = (Math.random() * Math.PI * 2);
+      const distance = 50 + Math.random() * 100;
+      return {
+        id: sparkleId.current++,
+        x: centerX,
+        y: centerY,
+        tx: Math.cos(angle) * distance,
+        ty: Math.sin(angle) * distance,
+      };
+    });
+
+    setSparkles((prev) => [...prev, ...newSparkles]);
+
+    // Remove sparkles after animation
+    setTimeout(() => {
+      setSparkles((prev) => prev.filter((s) => !newSparkles.some((ns) => ns.id === s.id)));
+    }, 800);
+  };
+
+  const handleOpenInvitation = (event: React.MouseEvent<HTMLButtonElement>) => {
+    createSparkles(event);
+    setShowInvitation(false);
+  };
 
   const toggleMusic = () => {
     if (!audioRef.current) return;
@@ -146,87 +190,158 @@ function App() {
     }
   }, [current, engagementPhotos.length]);
 
-  // external Ganesha URL (replace with a hosted image you have rights to, or download to /src/Images and import)
-  const ganeshaUrl = "https://YOUR_IMAGE_URL_HERE.jpg";
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-100 to-amber-50">
-
-
+    <div className="min-h-screen overflow-x-hidden bg-[#fff8ed] text-[#3e1720]">
       {/* Music */}
-      <audio ref={audioRef} loop>
+      <audio ref={audioRef} loop preload="none">
         <source src={weddingMusic} type="audio/mp3" />
       </audio>
 
+      {/* Sparkles */}
+      {sparkles.map((sparkle: any) => (
+        <div
+          key={sparkle.id}
+          className="sparkle"
+          style={{
+            '--tx': `${sparkle.tx}px`,
+            '--ty': `${sparkle.ty}px`,
+            left: `${sparkle.x}px`,
+            top: `${sparkle.y}px`,
+          } as any}
+        >
+          <div className="h-2 w-2 rounded-full bg-[#f6cf73] shadow-lg" />
+        </div>
+      ))}
+
+      {showInvitation && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#3e1720]/85 px-6 backdrop-blur-sm">
+          <div className="w-full max-w-md border-2 border-[#e8b655] bg-[#fff3dc] p-3 shadow-2xl">
+            <div className="border border-[#c58a36]/70 px-8 py-12 text-center">
+              <div aria-hidden="true" className="mx-auto flex h-20 w-24 items-center justify-center border-2 border-[#9a2638] bg-[#fffaf0] shadow-[6px_6px_0_#d9b873]">
+                <MailOpen className="h-10 w-10 text-[#9a2638]" />
+              </div>
+              <p className="mt-8 text-xs font-medium uppercase tracking-[0.24em] text-[#9a2638]">A special invitation</p>
+              <h2 className="mt-3 font-serif text-5xl text-[#7c1f32]">You&apos;re Invited</h2>
+              <div aria-hidden="true" className="my-6 flex items-center justify-center gap-3 text-[#b7742c]">
+                <span className="h-px w-12 bg-current" />
+                <Heart className="h-4 w-4" fill="currentColor" />
+                <span className="h-px w-12 bg-current" />
+              </div>
+              <p className="font-serif text-2xl text-[#8f4b2d]">Jitesh &amp; Khushbu</p>
+              <button
+                type="button"
+                onClick={handleOpenInvitation}
+                className="mt-8 border border-[#9a2638] bg-[#9a2638] px-6 py-3 text-sm font-medium text-[#fff8ed] shadow-sm transition hover:bg-[#7c1f32] focus:outline-none focus:ring-2 focus:ring-[#c58a36] focus:ring-offset-2"
+              >
+                Open Invitation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <button
         onClick={toggleMusic}
-        className="fixed top-6 right-6 z-50 bg-white shadow-xl px-4 py-2 rounded-full hover:scale-105 transition"
+        type="button"
+        aria-label={isPlaying ? "Pause music" : "Play music"}
+        className="fixed right-5 top-5 z-50 inline-flex h-11 items-center gap-2 rounded-full border border-[#f6d18a] bg-[#fff8ed]/95 px-4 text-sm font-medium text-[#7c1f32] shadow-lg backdrop-blur transition hover:bg-white"
       >
-        {isPlaying ? "🔊 Music On" : "🎵 Play Music"}
+        {isPlaying ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        {isPlaying ? "Music On" : "Play Music"}
       </button>
-      {/* soft colorful confetti dots */}
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute left-8 top-20 w-6 h-6 bg-rose-300 rounded-full opacity-80 animate-bounce-slow"></div>
-        <div className="absolute right-12 top-32 w-4 h-4 bg-amber-300 rounded-full opacity-80 animate-pulse-slow"></div>
-        <div className="absolute left-1/2 top-6 w-8 h-8 bg-indigo-200 rounded-full opacity-70 animate-spin-slow"></div>
-      </div>
-
-      {/* Background Image */}
-      <div className="fixed inset-0 bg-[url('./Images/bg.jpg')] bg-cover bg-center opacity-6 pointer-events-none -z-20"></div>
 
       <div className="relative">
-        {/* Hero Section (added ॐ हं हनुमते नमः and Ganesha background) */}
-        <section className="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden">
-          {/* Ganesha decorative image (blurred background) */}
-          <div className="absolute inset-0 -z-10 pointer-events-none flex items-center justify-center">
-            <img
-              src={ganeshaUrl}
-              alt="Ganesha"
-              className="w-[70vw] max-w-[900px] h-auto object-contain filter blur-2xl opacity-30 pointer-events-none"
-            />
+        <section className="relative isolate overflow-hidden border-y-4 border-[#9a2638] bg-[#fff3dc] px-6 pb-20 pt-28 text-[#5d1a28] shadow-inner md:pb-24 md:pt-32">
+          <div className="pointer-events-none absolute inset-3 border border-[#d9a950]/70" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center">
+            <div className="mt-0 w-full max-w-5xl border-y border-[#c58a36] bg-[#9a2638] py-1.5 shadow-sm" />
           </div>
-
-          <div className="text-center max-w-4xl mx-auto animate-fade-in relative z-10">
-            {/* Sanskrit line */}
-            <div className="mb-4 text-2xl md:text-3xl font-serif text-amber-500 tracking-wide">
-              ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[0.7rem] z-0 flex justify-center px-0">
+            <div className="flex w-full items-center justify-center gap-[0px] overflow-hidden">
+              {Array.from({ length: 16 }).map((_, index) => (
+                <img
+                  key={index}
+                  src={MarigoldToran}
+                  alt=""
+                  className="h-7 w-auto shrink-0 object-contain opacity-100 sm:h-8"
+                />
+              ))}
             </div>
-
-            <div className="mb-8 flex justify-center">
-              <Heart className="w-20 h-20 text-rose-500 animate-pulse drop-shadow-lg" fill="currentColor" />
+          </div>
+          <div className="relative z-10 mx-auto mb-10 text-center">
+            <p className="font-serif text-xl text-[#9a2638] md:text-2xl">|| Shubh Vivah ||</p>
+            <p className="mt-2 font-serif text-lg text-[#8f4b2d] md:text-xl">ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः</p>
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <span className="h-px w-12 bg-[#c58a36]" />
+              <Heart className="h-5 w-5 text-[#b7742c]" fill="currentColor" />
+              <span className="h-px w-12 bg-[#c58a36]" />
             </div>
-
-            <h1 className="font-serif text-6xl md:text-7xl lg:text-8xl mb-4 tracking-wide leading-tight">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500">
-                Jitesh <span className="text-amber-400">&</span> Khushbu
-              </span>
-            </h1>
-
-            <div className="w-40 h-1 bg-gradient-to-r from-rose-300 via-pink-300 to-amber-300 mx-auto my-6 rounded-full shadow-sm"></div>
-
-            <p className="text-xl md:text-2xl text-gray-700 mb-8 font-light">
-              Together with their families, invite you to celebrate their wedding
-            </p>
-
-            <div className="flex items-center justify-center gap-3 text-xl text-gray-800 mb-12">
-              <Calendar className="w-6 h-6 text-rose-500" />
-              <span className="font-medium text-rose-600">Jan 25, 2027</span>
+          </div>
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.9fr_0.55fr_0.9fr] lg:gap-8">
+            <div className="text-center lg:text-left animate-fade-in">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.22em] text-[#9a2638]">Together with their families</p>
+              <h1 className="font-serif text-6xl leading-[0.82] text-[#7c1f32] sm:text-7xl md:text-8xl">
+                Jitesh <span className="block py-3 text-4xl text-[#b7742c] sm:text-5xl">&</span> Khushbu
+              </h1>
+              <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[#6e3a2d] lg:mx-0 md:text-lg">
+                Request the honour of your presence as they begin their forever together.
+              </p>
+              <div className="mx-auto mt-8 flex w-fit items-center justify-center gap-3 border border-[#c58a36]/80 bg-[#fffaf0]/80 px-5 py-3 font-serif text-xl text-[#8b2738] shadow-sm lg:hidden">
+                <Calendar className="h-5 w-5 text-[#b7742c]" />
+                <span>January 25, 2027</span>
+              </div>
+              <img
+                src={Ganeshji}
+                alt="Lord Ganesha"
+                className="mx-auto mt-8 h-44 w-44 object-contain drop-shadow-[0_10px_12px_rgba(91,37,22,0.25)] lg:hidden"
+              />
             </div>
+            <div className="hidden items-center justify-center lg:flex">
+              <img
+                src={Ganeshji}
+                alt="Lord Ganesha"
+                className="w-full max-w-60 object-contain drop-shadow-[0_12px_14px_rgba(91,37,22,0.3)]"
+              />
+            </div>
+            <div className="relative mx-auto flex w-full max-w-md items-center justify-center lg:max-w-[26rem] lg:pt-2">
+              <div className="absolute -inset-2 border border-[#b7742c]/70" />
+              <div className="relative w-full overflow-hidden border-4 border-[#fff9ec] bg-[#fff9ec] shadow-[0_18px_30px_rgba(91,37,22,0.18)]">
+                <img
+                  src={WSP04740}
+                  alt="Jitesh and Khushbu"
+                  decoding="async"
+                  className="relative aspect-[3/2] w-full object-cover object-center"
+                />
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 bg-[#3e1720]/70 px-5 py-4 text-center font-serif text-xl text-[#fff8ed] backdrop-blur-sm">A celebration of love, laughter and forever</div>
+            </div>
+          </div>
+          <div className="relative z-10 mx-auto mt-9 hidden w-fit items-center justify-center gap-3 border border-[#c58a36]/80 bg-[#fffaf0]/80 px-6 py-3 font-serif text-xl text-[#8b2738] shadow-sm lg:flex">
+            <Calendar className="h-5 w-5 text-[#b7742c]" />
+            <span>January 25, 2027</span>
+          </div>
+        </section>
 
-            {/* Countdown Timer */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto mt-8">
+        <section className="border-y border-[#efd9ad] bg-[#fff2d8] px-6 py-9">
+          <div className="mx-auto max-w-4xl">
+            <div className="mb-5 flex items-center justify-center gap-3 text-[#a83d32]">
+              <span className="h-px w-10 bg-[#d9973a]" />
+              <Music2 className="h-4 w-4" />
+              <span className="h-px w-10 bg-[#d9973a]" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 sm:gap-4">
               {[
-                { value: timeLeft.days, label: "Days", accent: "from-rose-50 to-rose-100" },
-                { value: timeLeft.hours, label: "Hours", accent: "from-amber-50 to-amber-100" },
-                { value: timeLeft.minutes, label: "Minutes", accent: "from-indigo-50 to-indigo-100" },
-                { value: timeLeft.seconds, label: "Seconds", accent: "from-pink-50 to-pink-100" },
+                { value: timeLeft.days, label: "Days" },
+                { value: timeLeft.hours, label: "Hours" },
+                { value: timeLeft.minutes, label: "Minutes" },
+                { value: timeLeft.seconds, label: "Seconds" },
               ].map((item, index) => (
                 <div
                   key={index}
-                  className={`rounded-xl p-4 shadow-2xl bg-white/80 backdrop-blur-sm border ${index === 0 ? "border-rose-200" : index === 1 ? "border-amber-200" : index === 2 ? "border-indigo-200" : "border-pink-200"}`}
+                  className="border border-[#e6c986] bg-[#fffaf0] px-3 py-4 shadow-sm"
                 >
-                  <div className="text-3xl font-serif text-rose-600 mb-1">{item.value}</div>
-                  <div className="text-xs text-gray-600 uppercase tracking-wider">{item.label}</div>
+                  <div className="font-serif text-3xl text-[#8e2636]">{item.value}</div>
+                  <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#9c7040]">{item.label}</div>
                 </div>
               ))}
             </div>
@@ -234,13 +349,29 @@ function App() {
         </section>
 
         {/* Our Story */}
-        <section className="py-16 px-6 bg-gradient-to-br from-white/70 to-rose-50/60 backdrop-blur-sm">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-serif text-4xl md:text-5xl text-rose-600 mb-8">
+        <section className="invitation-floral-frame relative overflow-hidden px-6 pb-40 pt-20 sm:pb-28">
+          <div aria-hidden="true" className="story-road absolute inset-x-0 bottom-0 h-16" />
+          {/* Bride Photo - Clean */}
+          <div className="pointer-events-none absolute bottom-12 -left-6 z-10">
+            <div className="relative inline-block transform -rotate-1 hover:rotate-0 transition-all duration-300">
+              <img 
+                src={Bride} 
+                alt="Beautiful bride wedding photo" 
+                className="w-60 sm:w-80 h-auto object-cover" 
+                style={{
+                  filter: 'drop-shadow(0 8px 16px rgba(91, 37, 22, 0.25))',
+                }}
+              />
+            </div>
+          </div>
+          <img src={WeddingCar} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-3 right-2 z-10 w-28 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] sm:right-6 sm:w-40" />
+          <div className="relative z-10 max-w-3xl mx-auto text-center">
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Our story</p>
+            <h2 className="font-serif text-5xl md:text-6xl text-[#7c1f32] mb-8">
               Our Story
             </h2>
 
-            <div className="space-y-6 text-lg text-gray-700 leading-relaxed">
+            <div className="space-y-6 text-lg leading-relaxed text-[#653c35]">
               <p>
                 Two hearts, two souls, united by love and destiny. What began as
                 a beautiful friendship blossomed into an eternal bond that we now
@@ -256,30 +387,51 @@ function App() {
         </section>
 
         {/* Wedding Events */}
-        <section className="py-12 px-6">
+        <section className="invitation-floral-frame relative overflow-hidden bg-[#f9e8c8] px-6 py-20 indian-pattern-light">
           <div className="max-w-5xl mx-auto">
-            <h2 className="font-serif text-4xl md:text-5xl text-gray-800 mb-10 text-center">
+            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Save the dates</p>
+            <h2 className="font-serif text-5xl md:text-6xl text-[#7c1f32] mb-12 text-center">
               Wedding Events
             </h2>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Ceremony */}
-              <div className="rounded-2xl p-6 shadow-2xl bg-gradient-to-br from-white/80 to-rose-50 border border-rose-100">
-                <div className="flex items-center justify-center w-16 h-16 bg-rose-100 rounded-full mb-4 mx-auto">
-                  <Clock className="w-7 h-7 text-rose-500" />
+            <div className="grid gap-8 md:grid-cols-2">
+              {/* Khata Matkor */}
+              <div className="event-card-ornate relative border border-[#d6a64d] bg-[#fffaf0] p-7 shadow-[8px_8px_0_#d9b873]">
+                <div className="mb-5 flex items-center justify-center">
+                  <img src={Sangeet} alt="" aria-hidden="true" className="h-20 w-24 object-contain drop-shadow-[0_5px_6px_rgba(91,37,22,0.2)]" />
                 </div>
-                <h3 className="font-serif text-2xl text-rose-700 mb-3 text-center">Wedding Ceremony</h3>
-                <div className="space-y-3 text-gray-700">
+                    <h3 className="font-serif text-3xl text-[#7c1f32] text-center">Khata Matkor</h3>
+                <div aria-hidden="true" className="event-card-ornament mb-5" />
+                <div className="space-y-3 text-[#653c35]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
-                    <span>Friday, Jan 25, 2027</span>
+                    <Calendar className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <span>Sunday, Jan 24, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Clock className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
-                    <span>4:00 PM - 6:00 PM</span>
+                    <MapPin className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                        <span>
+                          Malahi Mishrawilliya <br />
+                          Near High School <br />
+                          East Champaran, Bihar
+                        </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Hanuman Aradhana */}
+              <div className="event-card-ornate event-card-ornate-dark relative border border-[#d6a64d] bg-[#7c1f32] p-7 text-[#fff8ed] shadow-[8px_8px_0_#d9b873]">
+                <div className="mb-5 flex items-center justify-center">
+                  <img src={Hanuman} alt="Lord Hanuman" className="h-20 w-24 object-contain drop-shadow-[0_5px_6px_rgba(0,0,0,0.3)]" />
+                </div>
+                <h3 className="font-serif text-3xl text-[#f6cf73] text-center">Hanuman Aradhana</h3>
+                <div aria-hidden="true" className="event-card-ornament event-card-ornament-light mb-5" />
+                <div className="space-y-3 text-[#ffe8d1]">
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <span>Sunday, Jan 24, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-rose-400 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
                     <span>
                       Malahi Mishrawilliya <br />
                       Near High School <br />
@@ -289,23 +441,47 @@ function App() {
                 </div>
               </div>
 
-              {/* Reception */}
-              <div className="rounded-2xl p-6 shadow-2xl bg-gradient-to-br from-white/80 to-amber-50 border border-amber-100">
-                <div className="flex items-center justify-center w-16 h-16 bg-amber-100 rounded-full mb-4 mx-auto">
-                  <Heart className="w-7 h-7 text-amber-600" fill="currentColor" />
+              {/* Ceremony */}
+              <div className="event-card-ornate relative border border-[#d6a64d] bg-[#fffaf0] p-7 shadow-[8px_8px_0_#d9b873]">
+                <div className="mb-5 flex items-center justify-center">
+                  <img src={WeddingFire} alt="Sacred wedding fire" className="h-20 w-20 object-contain drop-shadow-[0_5px_5px_rgba(123,48,25,0.2)]" />
                 </div>
-                <h3 className="font-serif text-2xl text-amber-700 mb-3 text-center">Reception Dinner</h3>
-                <div className="space-y-3 text-gray-700">
+                <h3 className="font-serif text-3xl text-[#7c1f32] text-center">Wedding Ceremony</h3>
+                <div aria-hidden="true" className="event-card-ornament mb-5" />
+                <div className="space-y-3 text-[#653c35]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
+                    <Calendar className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
                     <span>Friday, Jan 25, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Clock className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
-                    <span>7:00 PM - 11:00 PM</span>
+                    <Clock className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <span>4:00 PM - 6:00 PM</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-amber-500 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                        <span>Tatanagar, Jharkhand</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Reception */}
+              <div className="event-card-ornate event-card-ornate-dark relative border border-[#d6a64d] bg-[#7c1f32] p-7 text-[#fff8ed] shadow-[8px_8px_0_#d9b873]">
+                <div className="mb-5 flex items-center justify-center">
+                  <img src={Reception} alt="" aria-hidden="true" className="h-20 w-20 object-contain drop-shadow-[0_5px_6px_rgba(0,0,0,0.3)]" />
+                </div>
+                <h3 className="font-serif text-3xl text-[#f6cf73] text-center">Reception Dinner</h3>
+                <div aria-hidden="true" className="event-card-ornament event-card-ornament-light mb-5" />
+                <div className="space-y-3 text-[#ffe8d1]">
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <span>Wednesday, Jan 27, 2027</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <span>5:00 PM - 11:00 PM</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
                     <span>
                       Malahi Mishrwalliya <br />
                       Near High School <br />
@@ -314,20 +490,57 @@ function App() {
                   </div>
                 </div>
               </div>
+
+              <div className="event-card-ornate relative border border-[#d6a64d] bg-[#fffaf0] p-7 text-center shadow-[8px_8px_0_#d9b873] md:col-span-2">
+                <div className="mb-5 flex items-center justify-center">
+                  <div className="flex h-16 w-16 items-center justify-center border border-[#e6c986] bg-[#f9e8c8] rotate-45">
+                    <Car className="h-7 w-7 -rotate-45 text-[#a83d32]" />
+                  </div>
+                </div>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Baraat Journey</p>
+                <h3 className="mt-2 font-serif text-3xl text-[#7c1f32]">East Champaran to Tatanagar</h3>
+                <div aria-hidden="true" className="event-card-ornament mb-5" />
+                <div className="mx-auto grid max-w-2xl items-center gap-4 text-[#653c35] sm:grid-cols-[1fr_auto_1fr]">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#b16a39]">Baraat starts from</p>
+                    <p className="mt-1 font-serif text-xl text-[#7c1f32]">Malahi Mishrawilliya, East Champaran</p>
+                  </div>
+                  <div aria-hidden="true" className="flex items-center justify-center gap-2 text-[#b7742c]">
+                    <span className="h-px w-8 bg-current" />
+                    <Car className="h-5 w-5" />
+                    <span className="h-px w-8 bg-current" />
+                  </div>
+                  <div>
+                    <img src={Mandap} alt="Wedding mandap" className="mx-auto mb-1 h-16 w-20 object-contain drop-shadow-[0_4px_5px_rgba(123,48,25,0.2)]" />
+                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#b16a39]">Destination</p>
+                    <p className="mt-1 font-serif text-xl text-[#7c1f32]">Tatanagar, Jharkhand</p>
+                  </div>
+                </div>
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&origin=Malahi+Mishrawilliya%2C+East+Champaran%2C+Bihar&destination=Tatanagar%2C+Jharkhand"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 border border-[#9a2638] bg-[#7c1f32] px-5 py-2.5 text-sm font-medium text-[#fff8ed] transition hover:bg-[#943047]"
+                >
+                  <MapPin className="h-4 w-4 text-[#f6cf73]" />
+                  View Route
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Photo Gallery — colorful 4-up auto-sliding grid */}
-        <section className="py-12 px-6 bg-gradient-to-br from-white/70 to-pink-50/60 backdrop-blur-sm">
+        <section className="invitation-floral-frame relative overflow-hidden bg-[#fff8ed] px-6 py-20">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-serif text-4xl md:text-5xl text-center text-rose-600 mb-8">
-            Engagement Glimpses
+            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Captured in love</p>
+            <h2 className="font-serif text-5xl md:text-6xl text-center text-[#7c1f32] mb-10">
+              Engagement Glimpses
             </h2>
 
             <div
               ref={containerRef}
-              className="relative overflow-hidden rounded-3xl"
+              className="relative overflow-hidden border border-[#e6c986] bg-[#f9e8c8] p-2"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
@@ -342,17 +555,19 @@ function App() {
                 {slides.map((photo, i) => (
                   <div
                     key={`${photo.id}-${i}`}
-                    className="p-3"
+                    className="p-2"
                     style={{ flex: `0 0 ${itemWidth ? `${itemWidth}px` : `calc(100%/${viewCount})`}` }}
                   >
-                    <div className="group relative overflow-hidden rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-300 ring-1 ring-transparent hover:ring-rose-200">
+                    <div className="group relative overflow-hidden shadow-lg transition-all duration-300 ring-1 ring-transparent hover:ring-[#a83d32]">
                       <img
                         src={photo.url}
                         alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-rose-200/30 via-transparent to-amber-200/10 opacity-80"></div>
-                      <div className="absolute left-3 bottom-3 px-3 py-1 rounded-full bg-gradient-to-r from-rose-400 to-amber-400 text-white text-xs font-medium drop-shadow">
+                      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#3e1720]/50 via-transparent to-transparent opacity-80"></div>
+                      <div className="absolute left-3 bottom-3 border border-[#f6cf73]/60 bg-[#7c1f32]/90 px-3 py-1 text-xs font-medium text-[#fff8ed] shadow">
                         {photo.alt}
                       </div>
                     </div>
@@ -364,27 +579,36 @@ function App() {
               <button
                 onClick={prev}
                 aria-label="Previous"
-                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-white rounded-full p-2 shadow-lg z-10 ring-2 ring-rose-100"
+                className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#fff8ed] text-[#7c1f32] shadow-lg ring-1 ring-[#e6c986] hover:bg-white"
               >
-                ‹
+                <ArrowLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={next}
                 aria-label="Next"
-                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-white rounded-full p-2 shadow-lg z-10 ring-2 ring-amber-100"
+                className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#fff8ed] text-[#7c1f32] shadow-lg ring-1 ring-[#e6c986] hover:bg-white"
               >
-                ›
+                <ArrowRight className="h-5 w-5" />
               </button>
             </div>
           </div>
         </section>
 
         {/* Footer */}
-        <footer className="bg-gradient-to-t from-white/80 to-rose-50/60 backdrop-blur-sm py-12 text-center">
-          <Heart className="w-12 h-12 text-rose-400 mx-auto mb-4" fill="currentColor" />
-          <p className="text-gray-700 text-lg mb-2">We can't wait to celebrate with you!</p>
-          <p className="text-gray-500">With love, Jitesh & Khushbu</p>
-          <p className="text-gray-500 mt-2">Call: <a href="tel:+91821020570" className="text-rose-600 hover:underline">+91 82102 0570</a></p>
+        <footer className="relative isolate overflow-hidden bg-[#3e1720] px-6 py-14 text-center text-[#fff8ed]">
+          <img src={Elephant} alt="" aria-hidden="true" className="footer-elephant pointer-events-none absolute bottom-0 left-2 z-0 hidden w-36 scale-x-[-1] opacity-90 sm:block lg:left-5 lg:w-44" />
+          <img src={Elephant} alt="" aria-hidden="true" className="footer-elephant pointer-events-none absolute bottom-0 right-2 z-0 hidden w-36 opacity-90 sm:block lg:right-5 lg:w-44" />
+          <div className="relative z-10">
+            <div aria-hidden="true" className="mb-5 flex items-center justify-center gap-3 text-[#e8b655]">
+              <span className="h-px w-16 bg-[#e8b655]/70" />
+              <span className="h-3 w-3 rotate-45 border border-[#e8b655]" />
+              <span className="h-px w-16 bg-[#e8b655]/70" />
+            </div>
+            <Heart className="mx-auto mb-4 h-10 w-10 text-[#e8b655]" fill="currentColor" />
+            <p className="font-serif text-3xl text-[#f6cf73]">We can't wait to celebrate with you!</p>
+            <p className="mt-3 text-[#ffe8d1]">Built with love by Jitesh</p>
+            <p className="mt-3 text-[#ffe8d1]">Call: <a href="tel:+91821020570" className="text-[#f6cf73] hover:underline">+91 82102 0570</a></p>
+          </div>
         </footer>
       </div>
     </div>
