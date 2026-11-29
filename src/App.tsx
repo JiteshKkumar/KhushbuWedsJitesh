@@ -781,7 +781,7 @@ function App() {
                   </div>
                   <div className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
-                        <span>Tatanagar, Jharkhand</span>
+                    <span>The Mathura Palace, Tatanagar, Jharkhand</span>
                   </div>
                 </div>
               </div>
@@ -820,7 +820,7 @@ function App() {
                   </div>
                 </div>
                 <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">Baraat Journey</p>
-                <h3 className="mt-2 font-serif text-3xl text-[#7C1F32]">East Champaran to Tatanagar</h3>
+                <h3 className="mt-2 font-serif text-3xl text-[#7C1F32]">East Champaran to The Mathura Palace</h3>
                 <div aria-hidden="true" className="event-card-ornament mb-5" />
                 <div className="mx-auto grid max-w-2xl items-center gap-4 text-[#653C35] sm:grid-cols-[1fr_auto_1fr]">
                   <div>
@@ -835,11 +835,11 @@ function App() {
                   <div>
                     <img src={Mandap} alt="Wedding mandap" className="mx-auto mb-1 h-16 w-20 object-contain drop-shadow-[0_4px_5px_rgba(62,23,32,0.14)]" />
                     <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#92774F]">Destination</p>
-                    <p className="mt-1 font-serif text-xl text-[#7C1F32]">Tatanagar, Jharkhand</p>
+                    <p className="mt-1 font-serif text-xl text-[#7C1F32]">The Mathura Palace, Tatanagar, Jharkhand</p>
                   </div>
                 </div>
                 <a
-                  href="https://www.google.com/maps/dir/?api=1&origin=Malahi+Mishrawilliya%2C+East+Champaran%2C+Bihar&destination=Tatanagar%2C+Jharkhand"
+                  href="https://www.google.com/maps/dir/?api=1&origin=Malahi+Mishrawilliya%2C+East+Champaran%2C+Bihar&destination=The+Mathura+Palace%2C+Tatanagar%2C+Jharkhand"
                   target="_blank"
                   rel="noreferrer"
                   className="mt-6 inline-flex items-center gap-2 border border-[#A65F65] bg-[#7C1F32] px-5 py-2.5 text-sm font-medium text-[#F8F6F0] transition hover:bg-[#9A2638]"
