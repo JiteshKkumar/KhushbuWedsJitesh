@@ -931,7 +931,7 @@ function App() {
             </div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D6B56E]">With love</p>
             <p className="mt-3 font-serif text-3xl text-[#F8F6F0] sm:text-4xl">We can&apos;t wait to celebrate with you</p>
-            <p className="mt-4 text-sm text-[#FFE8D1]">Built with love by Jitesh</p>
+            <p className="mt-4 text-sm text-[#FFE8D1]">Built with love by Jitesh &amp; Khushbu</p>
             <a
               href="tel:+91821020570"
               className="mt-5 inline-flex rounded-full border border-[#D6B56E]/60 px-5 py-2.5 text-sm font-medium text-[#D6B56E] transition hover:bg-[#D6B56E]/10"
