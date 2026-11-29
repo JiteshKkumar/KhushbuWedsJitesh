@@ -940,10 +940,10 @@ function App() {
             <p className="mt-3 font-serif text-3xl text-[#F8F6F0] sm:text-4xl">We can&apos;t wait to celebrate with you</p>
             <p className="mt-4 text-sm text-[#FFE8D1]">Built with ❤️ by Jitesh &amp; Khushbu</p>
             <a
-              href="tel:+91821020570"
+              href="tel:+919145962966"
               className="mt-5 inline-flex rounded-full border border-[#D6B56E]/60 px-5 py-2.5 text-sm font-medium text-[#D6B56E] transition hover:bg-[#D6B56E]/10"
             >
-              Call +91 82102 0570
+              Call +91 91459 62966
             </a>
           </div>
         </footer>
