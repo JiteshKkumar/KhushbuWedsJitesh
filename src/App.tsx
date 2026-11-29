@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useId } from "react";
-import { ArrowLeft, ArrowRight, Calendar, Car, Clock, Heart, MailOpen, MapPin, Music2, Volume2, VolumeX, X } from "lucide-react";
+import { Calendar, Car, Clock, Heart, MailOpen, MapPin, Volume2, VolumeX, X } from "lucide-react";
 
 import weddingMusic from "./music/wedding-reel.mp3";
 
@@ -25,7 +25,6 @@ import WeddingFire from "./Images/optimized/wedding_fire.png";
 import Reception from "./Images/optimized/reception.png";
 import Sangeet from "./Images/optimized/sangeet.png";
 import Mandap from "./Images/optimized/03_mandap.png";
-import WeddingCar from "./Images/optimized/wedding_car.png";
 import Bride from "./Images/optimized/bride.png";
 import MarigoldToran from "./Images/optimized/marigold_toran.png";
 
@@ -36,6 +35,39 @@ const WEDDING_DATE_LABEL = WEDDING_DATE.toLocaleDateString("en-US", {
   day: "numeric",
   year: "numeric",
 });
+
+function InvitationWelcome() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#3E1720]/85 px-6">
+      <div className="w-full max-w-md rounded-3xl border border-[#D6B56E]/80 bg-[#F8F6F0] p-3 shadow-[0_30px_60px_rgba(62,23,32,0.24)]">
+        <div className="rounded-2xl border border-[#B99A63]/50 px-8 py-12 text-center">
+          <div aria-hidden="true" className="mx-auto flex h-20 w-24 items-center justify-center rounded-2xl border border-[#A65F65]/60 bg-[#FDFBF6] shadow-[0_10px_24px_rgba(62,23,32,0.1)]">
+            <MailOpen className="h-10 w-10 text-[#A65F65]" />
+          </div>
+          <p className="mt-8 text-xs font-medium uppercase tracking-[0.24em] text-[#A65F65]">A special invitation</p>
+          <h2 className="mt-3 font-serif text-5xl text-[#7C1F32]">You&apos;re Invited</h2>
+          <div aria-hidden="true" className="my-6 flex items-center justify-center gap-3 text-[#A4824F]">
+            <span className="h-px w-12 bg-current" />
+            <Heart className="h-4 w-4" fill="currentColor" />
+            <span className="h-px w-12 bg-current" />
+          </div>
+          <p className="font-serif text-2xl text-[#806C50]">Jitesh &amp; Khushbu</p>
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="invitation-open-button mt-8 rounded-full border border-[#A65F65] px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#F8F6F0] focus:outline-none focus:ring-2 focus:ring-[#B99A63] focus:ring-offset-2"
+          >
+            Open Invitation
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function WeddingDateScratchCard() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -99,7 +131,7 @@ function WeddingDateScratchCard() {
         context.stroke();
       }
 
-      context.fillStyle = "#7c1f32";
+      context.fillStyle = "#7C1F32";
       context.font = "600 12px Montserrat, sans-serif";
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -173,16 +205,16 @@ function WeddingDateScratchCard() {
 
   return (
     <div className="mx-auto mt-8 w-full max-w-sm text-center">
-      <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-[#9a2638]">
+      <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-[#A65F65]">
         A little date surprise
       </p>
-      <div className="relative h-28 overflow-hidden rounded-xl border-2 border-[#c58a36] bg-[#fffaf0] shadow-[0_10px_24px_rgba(91,37,22,0.12)]">
+      <div className="relative h-28 overflow-hidden rounded-xl border-2 border-[#B99A63] bg-[#FDFBF6] shadow-[0_10px_24px_rgba(62,23,32,0.1)]">
         <div
           aria-hidden={!isRevealed}
           aria-live="polite"
-          className="flex h-full flex-col items-center justify-center px-4 text-[#7c1f32]"
+          className="flex h-full flex-col items-center justify-center px-4 text-[#7C1F32]"
         >
-          <Calendar className="mb-1 h-5 w-5 text-[#b7742c]" />
+          <Calendar className="mb-1 h-5 w-5 text-[#A4824F]" />
           <span className="font-serif text-xl font-semibold">{WEDDING_DATE_LABEL}</span>
         </div>
         {!isRevealed && (
@@ -199,45 +231,45 @@ function WeddingDateScratchCard() {
       </div>
       {showPopup && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#3e1720]/75 px-5 py-8 backdrop-blur-sm"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#3E1720]/75 px-5 py-8 backdrop-blur-sm"
           onClick={() => setShowPopup(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="wedding-date-popup-title"
-            className="relative w-full max-w-md border-2 border-[#d6a64d] bg-[#fff8ed] p-3 text-center shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
+            className="relative w-full max-w-md border-2 border-[#B99A63] bg-[#F8F6F0] p-3 text-center shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="border border-[#d6a64d]/70 px-6 py-10 sm:px-10">
+            <div className="border border-[#B99A63]/70 px-6 py-10 sm:px-10">
               <button
                 ref={closeButtonRef}
                 type="button"
                 aria-label="Close wedding date popup"
                 onClick={() => setShowPopup(false)}
-                className="absolute right-6 top-6 rounded-full p-2 text-[#7c1f32] transition hover:bg-[#f4e4c7] focus:outline-none focus:ring-2 focus:ring-[#c58a36]"
+                className="absolute right-6 top-6 rounded-full p-2 text-[#7C1F32] transition hover:bg-[#EAE4D9] focus:outline-none focus:ring-2 focus:ring-[#B99A63]"
               >
                 <X className="h-5 w-5" />
               </button>
-              <Heart className="mx-auto mb-4 h-8 w-8 text-[#b7742c]" fill="currentColor" />
-              <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#9a2638]">
+              <Heart className="mx-auto mb-4 h-8 w-8 text-[#A4824F]" fill="currentColor" />
+              <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#A65F65]">
                 Save the date
               </p>
               <h2
                 id="wedding-date-popup-title"
-                className="mt-3 font-serif text-4xl text-[#7c1f32] sm:text-5xl"
+                className="mt-3 font-serif text-4xl text-[#7C1F32] sm:text-5xl"
               >
                 Jitesh &amp; Khushbu
               </h2>
-              <div className="my-5 flex items-center justify-center gap-3 text-[#b7742c]">
+              <div className="my-5 flex items-center justify-center gap-3 text-[#A4824F]">
                 <span className="h-px w-10 bg-current" />
                 <Calendar className="h-5 w-5" />
                 <span className="h-px w-10 bg-current" />
               </div>
-              <p className="font-serif text-2xl font-semibold text-[#8b2738]">
+              <p className="font-serif text-2xl font-semibold text-[#8D4C55]">
                 {WEDDING_DATE_LABEL}
               </p>
-              <p className="mt-3 text-sm text-[#6e3a2d]">
+              <p className="mt-3 text-sm text-[#6E3A2D]">
                 We can&apos;t wait to celebrate with you!
               </p>
             </div>
@@ -335,40 +367,6 @@ function App() {
     // 🎵 Music
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showInvitation, setShowInvitation] = useState(true);
-  const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number }>>([]);
-  let sparkleId = useRef(0);
-
-  const createSparkles = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget;
-    const rect = button.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const newSparkles = Array.from({ length: 12 }, () => {
-      const angle = (Math.random() * Math.PI * 2);
-      const distance = 50 + Math.random() * 100;
-      return {
-        id: sparkleId.current++,
-        x: centerX,
-        y: centerY,
-        tx: Math.cos(angle) * distance,
-        ty: Math.sin(angle) * distance,
-      };
-    });
-
-    setSparkles((prev) => [...prev, ...newSparkles]);
-
-    // Remove sparkles after animation
-    setTimeout(() => {
-      setSparkles((prev) => prev.filter((s) => !newSparkles.some((ns) => ns.id === s.id)));
-    }, 800);
-  };
-
-  const handleOpenInvitation = (event: React.MouseEvent<HTMLButtonElement>) => {
-    createSparkles(event);
-    setShowInvitation(false);
-  };
 
   const toggleMusic = () => {
     if (!audioRef.current) return;
@@ -380,6 +378,23 @@ function App() {
     }
 
     setIsPlaying(!isPlaying);
+  };
+
+  const handleHeroPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    const horizontalOffset = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const verticalOffset = (event.clientY - bounds.top) / bounds.height - 0.5;
+    event.currentTarget.style.setProperty("--hero-rotate-x", `${-verticalOffset * 4}deg`);
+    event.currentTarget.style.setProperty("--hero-rotate-y", `${horizontalOffset * 6}deg`);
+  };
+
+  const resetHeroPointer = (event: React.PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.setProperty("--hero-rotate-x", "0deg");
+    event.currentTarget.style.setProperty("--hero-rotate-y", "0deg");
   };
 
   useEffect(() => {
@@ -476,131 +491,83 @@ function App() {
     },
   ];
 
-  // Slider state and controls (4-up auto-sliding grid — right → left)
-  const viewCount = 4;
-  const slides = [...engagementPhotos, ...engagementPhotos.slice(0, viewCount)]; // appended for seamless loop
-  const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [enableTransition, setEnableTransition] = useState(true);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [containerWidth, setContainerWidth] = useState(0);
+  const [currentPhoto, setCurrentPhoto] = useState(0);
+  const [isGalleryPaused, setIsGalleryPaused] = useState(false);
+  const [enableGalleryTransition, setEnableGalleryTransition] = useState(true);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const [galleryWidth, setGalleryWidth] = useState(0);
+  const [galleryVisibleCount, setGalleryVisibleCount] = useState(2);
+  const gallerySlides = [...engagementPhotos, ...engagementPhotos.slice(0, galleryVisibleCount)];
+  const galleryTransitionMs = 400;
 
-  // measure container width
   useEffect(() => {
-    const update = () => {
-      setContainerWidth(containerRef.current?.clientWidth ?? 0);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    const gallery = galleryRef.current;
+    if (!gallery) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      setGalleryWidth(width);
+      setGalleryVisibleCount(width >= 1024 ? 4 : width >= 640 ? 3 : 2);
+    });
+
+    observer.observe(gallery);
+    return () => observer.disconnect();
   }, []);
 
-  const itemWidth = containerWidth ? containerWidth / viewCount : 0;
-  const transitionMs = 400;
-
-  const next = () => setCurrent((c) => c + 1);
-  const prev = () => {
-    // move backwards (handle seamless loop)
-    if (current === 0) {
-      // jump to the end item (without transition) then step back
-      setEnableTransition(false);
-      setCurrent(engagementPhotos.length);
-      requestAnimationFrame(() => setTimeout(() => {
-        setEnableTransition(true);
-        setCurrent((c) => c - 1);
-      }, 20));
-    } else {
-      setCurrent((c) => c - 1);
-    }
-  };
-
-  // autoplay
   useEffect(() => {
-    if (engagementPhotos.length === 0) return;
-    const id = setInterval(() => {
-      if (!isPaused) next();
+    if (isGalleryPaused || engagementPhotos.length === 0) return;
+
+    const timer = setInterval(() => {
+      setCurrentPhoto((current) => current + 1);
     }, 3000);
-    return () => clearInterval(id);
-  }, [isPaused, engagementPhotos.length]);
 
-  // reset when we hit appended slides for seamless loop
+    return () => clearInterval(timer);
+  }, [isGalleryPaused, engagementPhotos.length]);
+
   useEffect(() => {
-    if (current >= engagementPhotos.length) {
-      const t = setTimeout(() => {
-        setEnableTransition(false);
-        setCurrent(0);
-        // restore transition next tick
-        requestAnimationFrame(() => setTimeout(() => setEnableTransition(true), 20));
-      }, transitionMs + 20);
-      return () => clearTimeout(t);
-    }
-  }, [current, engagementPhotos.length]);
+    if (currentPhoto < engagementPhotos.length) return;
+
+    const timer = setTimeout(() => {
+      setEnableGalleryTransition(false);
+      setCurrentPhoto(0);
+      requestAnimationFrame(() => {
+        setTimeout(() => setEnableGalleryTransition(true), 20);
+      });
+    }, galleryTransitionMs);
+
+    return () => clearTimeout(timer);
+  }, [currentPhoto, engagementPhotos.length]);
+
+  const galleryItemWidth = galleryVisibleCount ? galleryWidth / galleryVisibleCount : 0;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#fff8ed] text-[#3e1720]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8F6F0] text-[#3E1720]">
       {/* Music */}
       <audio ref={audioRef} loop preload="none">
         <source src={weddingMusic} type="audio/mp3" />
       </audio>
 
-      {/* Sparkles */}
-      {sparkles.map((sparkle: any) => (
-        <div
-          key={sparkle.id}
-          className="sparkle"
-          style={{
-            '--tx': `${sparkle.tx}px`,
-            '--ty': `${sparkle.ty}px`,
-            left: `${sparkle.x}px`,
-            top: `${sparkle.y}px`,
-          } as any}
-        >
-          <div className="h-2 w-2 rounded-full bg-[#f6cf73] shadow-lg" />
-        </div>
-      ))}
-
-      {showInvitation && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#3e1720]/85 px-6 backdrop-blur-sm">
-          <div className="w-full max-w-md border-2 border-[#e8b655] bg-[#fff3dc] p-3 shadow-[0_30px_60px_rgba(62,23,32,0.4)]">
-            <div className="border border-[#c58a36]/70 px-8 py-12 text-center">
-              <div aria-hidden="true" className="mx-auto flex h-20 w-24 items-center justify-center border-2 border-[#9a2638] bg-[#fffaf0] shadow-[6px_6px_0_#d9b873]">
-                <MailOpen className="h-10 w-10 text-[#9a2638]" />
-              </div>
-              <p className="mt-8 text-xs font-medium uppercase tracking-[0.24em] text-[#9a2638]">A special invitation</p>
-              <h2 className="mt-3 font-serif text-5xl text-[#7c1f32]">You&apos;re Invited</h2>
-              <div aria-hidden="true" className="my-6 flex items-center justify-center gap-3 text-[#b7742c]">
-                <span className="h-px w-12 bg-current" />
-                <Heart className="h-4 w-4" fill="currentColor" />
-                <span className="h-px w-12 bg-current" />
-              </div>
-              <p className="font-serif text-2xl text-[#8f4b2d]">Jitesh &amp; Khushbu</p>
-              <button
-                type="button"
-                onClick={handleOpenInvitation}
-                className="gold-button mt-8 rounded-full border border-[#9a2638] px-6 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#fff8ed] focus:outline-none focus:ring-2 focus:ring-[#c58a36] focus:ring-offset-2"
-              >
-                Open Invitation
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <InvitationWelcome />
 
       <button
         onClick={toggleMusic}
         type="button"
         aria-label={isPlaying ? "Pause music" : "Play music"}
-        className="fixed right-5 top-5 z-50 inline-flex h-11 items-center gap-2 rounded-full border border-[#f6d18a] bg-[#fff8ed]/95 px-4 text-sm font-medium text-[#7c1f32] shadow-lg backdrop-blur transition hover:bg-white"
+        className="fixed right-5 top-5 z-50 inline-flex h-11 items-center gap-2 rounded-full border border-[#D6B56E] bg-[#F8F6F0]/95 px-4 text-sm font-medium text-[#7C1F32] shadow-lg backdrop-blur transition hover:bg-white"
       >
         {isPlaying ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         {isPlaying ? "Music On" : "Play Music"}
       </button>
 
       <div className="relative">
-        <section className="relative isolate overflow-hidden border-y-4 border-[#9a2638] bg-[radial-gradient(circle_at_top,_rgba(249,202,111,0.24),_rgba(255,243,220,0.96)_25%,_rgba(255,248,237,1)_100%)] px-6 pb-20 pt-28 text-[#5d1a28] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_20px_40px_rgba(62,23,32,0.08)] md:pb-24 md:pt-32">
-          <div className="pointer-events-none absolute inset-3 border border-[#d9a950]/70" />
+        <section
+          className="hero-depth-section relative isolate overflow-hidden border-y border-[#B99A63]/80 bg-[radial-gradient(circle_at_top,_rgba(214,181,110,0.12),_rgba(248,246,240,0.96)_25%,_rgba(248,246,240,1)_100%)] px-6 pb-20 pt-28 text-[#3E1720] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_20px_40px_rgba(62,23,32,0.08)] md:pb-24 md:pt-32"
+          onPointerLeave={resetHeroPointer}
+          onPointerMove={handleHeroPointerMove}
+        >
+          <div className="pointer-events-none absolute inset-3 border border-[#D6B56E]/70" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center">
-            <div className="mt-0 w-full max-w-5xl border-y border-[#c58a36] bg-[#9a2638] py-1.5 shadow-sm" />
+            <div className="mt-0 w-full max-w-5xl border-y border-[#B99A63] bg-[#A65F65] py-1.5 shadow-sm" />
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[0.7rem] z-0 flex justify-center px-0">
             <div className="flex w-full items-center justify-center gap-[0px] overflow-hidden">
@@ -615,51 +582,53 @@ function App() {
             </div>
           </div>
           <div className="relative z-10 mx-auto mb-10 text-center">
-            <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#d9b873] bg-[#fffaf0]/80 px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-[#9a2638] shadow-sm">
-              <Heart className="h-3 w-3 text-[#b7742c]" fill="currentColor" />
+            <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#D5BD83] bg-[#FDFBF6]/80 px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-[#A65F65] shadow-sm">
+              <Heart className="h-3 w-3 text-[#A4824F]" fill="currentColor" />
               <span>Wedding Invitation</span>
             </div>
-            <p className="font-serif text-xl text-[#9a2638] md:text-2xl">ॐ || Shubh Vivah || 卐</p>
-            <p className="mt-2 font-serif text-lg text-[#8f4b2d] md:text-xl">ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः</p>
+            <p className="font-serif text-xl text-[#A65F65] md:text-2xl">ॐ || Shubh Vivah || 卐</p>
+            <p className="mt-2 font-serif text-lg text-[#806C50] md:text-xl">ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः</p>
             <div className="mt-4 flex items-center justify-center gap-3">
-              <span className="h-px w-12 bg-[#c58a36]" />
-              <Heart className="h-5 w-5 text-[#b7742c]" fill="currentColor" />
-              <span className="h-px w-12 bg-[#c58a36]" />
+              <span className="h-px w-12 bg-[#B99A63]" />
+              <Heart className="h-5 w-5 text-[#A4824F]" fill="currentColor" />
+              <span className="h-px w-12 bg-[#B99A63]" />
             </div>
           </div>
-          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.9fr_0.55fr_0.9fr] lg:gap-8">
+          <div className="hero-depth-layout relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.9fr_0.55fr_0.9fr] lg:gap-8">
             <div className="text-center lg:text-left animate-fade-in">
-              <p className="mb-3 text-xs font-medium uppercase tracking-[0.22em] text-[#9a2638]">Together with their families</p>
-              <h1 className="font-serif text-6xl leading-[0.82] text-[#7c1f32] sm:text-7xl md:text-8xl">
-                Jitesh <span className="block py-3 text-4xl text-[#b7742c] sm:text-5xl">&</span> Khushbu
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.22em] text-[#A65F65]">Together with their families</p>
+              <h1 className="font-serif text-6xl leading-[0.82] text-[#7C1F32] sm:text-7xl md:text-8xl">
+                Jitesh <span className="block py-3 text-4xl text-[#A4824F] sm:text-5xl">&</span> Khushbu
               </h1>
-              <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[#6e3a2d] lg:mx-0 md:text-lg">
+              <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[#6E3A2D] lg:mx-0 md:text-lg">
                 Request the honour of your presence as they begin their forever together.
               </p>
+              <div className="hero-depth-shrine hero-depth-shrine-mobile mx-auto mt-8 lg:hidden">
+                <img
+                  src={Ganeshji}
+                  alt="Lord Ganesha"
+                  className="hero-depth-art h-full w-full object-contain drop-shadow-[0_10px_12px_rgba(62,23,32,0.18)]"
+                />
+              </div>
+            </div>
+            <div className="hero-depth-shrine hidden items-center justify-center lg:flex">
               <img
                 src={Ganeshji}
                 alt="Lord Ganesha"
-                className="mx-auto mt-8 h-44 w-44 object-contain drop-shadow-[0_10px_12px_rgba(91,37,22,0.25)] lg:hidden"
+                className="hero-depth-art w-full max-w-60 object-contain drop-shadow-[0_12px_14px_rgba(62,23,32,0.2)]"
               />
             </div>
-            <div className="hidden items-center justify-center lg:flex">
-              <img
-                src={Ganeshji}
-                alt="Lord Ganesha"
-                className="w-full max-w-60 object-contain drop-shadow-[0_12px_14px_rgba(91,37,22,0.3)]"
-              />
-            </div>
-            <div className="relative mx-auto flex w-full max-w-md items-center justify-center lg:max-w-[26rem] lg:pt-2">
-              <div className="absolute -inset-2 border border-[#b7742c]/70" />
-              <div className="relative w-full overflow-hidden border-4 border-[#fff9ec] bg-[#fff9ec] shadow-[0_18px_30px_rgba(91,37,22,0.18)]">
+            <div className="hero-depth-photo relative mx-auto flex w-full max-w-md items-center justify-center lg:max-w-[26rem] lg:pt-2">
+              <div className="absolute -inset-2 rounded-2xl border border-[#A4824F]/70" />
+              <div className="hero-depth-photo-frame relative w-full overflow-hidden rounded-2xl border-4 border-[#FDFBF6] bg-[#FDFBF6] shadow-[0_18px_30px_rgba(62,23,32,0.16)]">
                 <img
                   src={WSP04740}
                   alt="Jitesh and Khushbu"
                   decoding="async"
-                  className="relative aspect-[3/2] w-full object-cover object-center"
+                  className="hero-depth-photo-image relative aspect-[3/2] w-full object-cover object-center"
                 />
+                <div className="hero-depth-photo-caption absolute bottom-0 left-0 right-0 bg-[#3E1720]/70 px-5 py-4 text-center font-serif text-xl text-[#F8F6F0] backdrop-blur-sm">A celebration of love, laughter and forever</div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 bg-[#3e1720]/70 px-5 py-4 text-center font-serif text-xl text-[#fff8ed] backdrop-blur-sm">A celebration of love, laughter and forever</div>
             </div>
           </div>
           <div className="relative z-10">
@@ -667,12 +636,15 @@ function App() {
           </div>
         </section>
 
-        <section className="border-y border-[#efd9ad] bg-[#fff2d8] px-6 py-9">
+        <section className="border-y border-[#DCD3C1] bg-[#F1EEE7] px-6 py-10 sm:py-12">
           <div className="mx-auto max-w-4xl">
-            <div className="mb-5 flex items-center justify-center gap-3 text-[#a83d32]">
-              <span className="h-px w-10 bg-[#d9973a]" />
-              <Music2 className="h-4 w-4" />
-              <span className="h-px w-10 bg-[#d9973a]" />
+            <div className="mb-6 text-center">
+              <div className="mb-2 flex items-center justify-center gap-3 text-[#A4824F]">
+                <span className="h-px w-10 bg-current" />
+                <Calendar className="h-4 w-4" />
+                <span className="h-px w-10 bg-current" />
+              </div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#92774F]">Counting down to forever</p>
             </div>
             <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 sm:gap-4">
               {[
@@ -683,10 +655,10 @@ function App() {
               ].map((item, index) => (
                 <div
                   key={index}
-                  className="countdown-card rounded-2xl border border-[#e6c986] px-3 py-5"
+                  className="countdown-card rounded-2xl border border-[#DCD3C1] px-3 py-5"
                 >
-                  <div className="font-serif text-3xl text-[#8e2636] sm:text-4xl">{item.value}</div>
-                  <div className="mt-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[#9c7040]">{item.label}</div>
+                  <div className="font-serif text-3xl text-[#7C1F32] sm:text-4xl">{item.value}</div>
+                  <div className="mt-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[#92774F]">{item.label}</div>
                 </div>
               ))}
             </div>
@@ -694,66 +666,71 @@ function App() {
         </section>
 
         {/* Our Story */}
-        <section className="invitation-floral-frame relative overflow-hidden px-6 pb-40 pt-20 sm:pb-28">
-          <div aria-hidden="true" className="story-road absolute inset-x-0 bottom-0 h-16" />
-          {/* Bride Photo - Clean */}
-          <div className="pointer-events-none absolute bottom-12 -left-6 z-10">
-            <div className="relative inline-block transform -rotate-1 hover:rotate-0 transition-all duration-300">
-              <img 
-                src={Bride} 
-                alt="Beautiful bride wedding photo" 
-                className="w-60 sm:w-80 h-auto object-cover" 
-                style={{
-                  filter: 'drop-shadow(0 8px 16px rgba(91, 37, 22, 0.25))',
-                }}
+        <section className="relative overflow-hidden bg-[#F1EEE7] px-6 py-16 sm:py-24">
+          <div className="story-card mx-auto grid max-w-5xl items-center gap-8 rounded-3xl border border-[#DCD3C1] p-5 sm:p-8 md:grid-cols-[0.8fr_1.2fr] md:gap-12 md:p-12">
+            <div className="relative mx-auto flex min-h-64 w-full max-w-xs items-end justify-center overflow-hidden rounded-2xl bg-[#EAE4D9] px-5 pt-6 sm:min-h-80 md:min-h-[25rem]">
+              <div aria-hidden="true" className="absolute left-1/2 top-8 h-48 w-48 -translate-x-1/2 rounded-full bg-[#A65F65]/10" />
+              <img
+                src={Bride}
+                alt="Bride in traditional wedding attire"
+                className="relative z-10 max-h-[25rem] w-auto max-w-full object-contain drop-shadow-[0_12px_18px_rgba(62,23,32,0.16)]"
               />
             </div>
-          </div>
-          <img src={WeddingCar} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-3 right-2 z-10 w-28 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] sm:right-6 sm:w-40" />
-          <div className="story-card relative z-10 mx-auto max-w-4xl rounded-[2rem] border border-[#e7c98c] px-6 py-8 text-center sm:px-10 sm:py-10">
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Our story</p>
-            <h2 className="mb-8 font-serif text-5xl text-[#7c1f32] md:text-6xl">
-              Our Story
-            </h2>
-
-            <div className="space-y-6 text-lg leading-relaxed text-[#653c35]">
-              <p>
-                Two hearts, two souls, united by love and destiny. What began as
-                a beautiful friendship blossomed into an eternal bond that we now
-                celebrate with you, our cherished family and friends.
-              </p>
-              <p>
-                Every love story is special, but ours is our favorite. From the
-                first glance to this moment, every step has led us to this
-                beautiful day where we begin our forever together.
-              </p>
+            <div className="py-2 text-center md:text-left">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#92774F]">Our story</p>
+              <h2 className="mb-6 font-serif text-5xl text-[#7C1F32] md:text-6xl">
+                A story written in love
+              </h2>
+              <div aria-hidden="true" className="mx-auto mb-6 flex items-center justify-center gap-3 text-[#A4824F] md:mx-0 md:justify-start">
+                <span className="h-px w-12 bg-current" />
+                <Heart className="h-4 w-4" fill="currentColor" />
+                <span className="h-px w-12 bg-current" />
+              </div>
+              <div className="space-y-5 text-base leading-relaxed text-[#653C35] sm:text-lg">
+                <p>
+                  Two hearts, two souls, united by love and destiny. What began as
+                  a beautiful friendship blossomed into an eternal bond that we now
+                  celebrate with you, our cherished family and friends.
+                </p>
+                <p>
+                  Every love story is special, but ours is our favorite. From the
+                  first glance to this moment, every step has led us to this
+                  beautiful day where we begin our forever together.
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Wedding Events */}
-        <section className="invitation-floral-frame relative overflow-hidden bg-[#f9e8c8] px-6 py-20 indian-pattern-light">
+        <section className="invitation-floral-frame relative overflow-hidden bg-[#F1EEE7] px-6 py-20 indian-pattern-light">
           <div className="max-w-5xl mx-auto">
-            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Save the dates</p>
-            <h2 className="font-serif text-5xl md:text-6xl text-[#7c1f32] mb-12 text-center">
+            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">Save the dates</p>
+            <h2 className="font-serif text-5xl md:text-6xl text-[#7C1F32] mb-4 text-center">
               Wedding Events
             </h2>
+            <img
+              src={MarigoldToran}
+              alt=""
+              aria-hidden="true"
+              className="mx-auto mb-10 h-16 w-36 object-contain drop-shadow-sm"
+            />
 
             <div className="grid gap-8 md:grid-cols-2">
               {/* Khata Matkor */}
-              <div className="event-card-ornate soft-card relative border border-[#d6a64d] p-7 shadow-[8px_8px_0_#d9b873] transition duration-300 hover:-translate-y-1 hover:shadow-[12px_12px_0_#d9b873]">
+              <div className="event-card-ornate soft-card relative rounded-3xl border border-[#DCD3C1] p-7 shadow-[0_16px_38px_rgba(62,23,32,0.08)] transition duration-300 hover:shadow-[0_24px_48px_rgba(62,23,32,0.14)]">
                 <div className="mb-5 flex items-center justify-center">
-                  <img src={Sangeet} alt="" aria-hidden="true" className="h-20 w-24 object-contain drop-shadow-[0_5px_6px_rgba(91,37,22,0.2)]" />
+                  <img src={Sangeet} alt="" aria-hidden="true" className="h-20 w-24 object-contain drop-shadow-[0_5px_6px_rgba(62,23,32,0.14)]" />
                 </div>
-                    <h3 className="font-serif text-3xl text-[#7c1f32] text-center">Khata Matkor</h3>
+                    <h3 className="font-serif text-3xl text-[#7C1F32] text-center">Khata Matkor</h3>
                 <div aria-hidden="true" className="event-card-ornament mb-5" />
-                <div className="space-y-3 text-[#653c35]">
+                <div className="space-y-3 text-[#653C35]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <Calendar className="w-5 h-5 text-[#92774F] mt-1 flex-shrink-0" />
                     <span>Sunday, Jan 23, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#92774F] mt-1 flex-shrink-0" />
                         <span>
                           Malahi Mishrawilliya <br />
                           Near High School <br />
@@ -764,19 +741,19 @@ function App() {
               </div>
 
               {/* Hanuman Aradhana */}
-              <div className="event-card-ornate event-card-ornate-dark relative border border-[#d6a64d] bg-[#7c1f32] p-7 text-[#fff8ed] shadow-[8px_8px_0_#d9b873] transition duration-300 hover:-translate-y-1 hover:shadow-[12px_12px_0_#d9b873]">
+              <div className="event-card-ornate event-card-ornate-dark relative rounded-3xl border border-[#B99A63]/70 bg-[#7C1F32] p-7 text-[#F8F6F0] shadow-[0_16px_38px_rgba(62,23,32,0.18)] transition duration-300 hover:shadow-[0_24px_48px_rgba(62,23,32,0.26)]">
                 <div className="mb-5 flex items-center justify-center">
                   <img src={Hanuman} alt="Lord Hanuman" className="h-20 w-24 object-contain drop-shadow-[0_5px_6px_rgba(0,0,0,0.3)]" />
                 </div>
-                <h3 className="font-serif text-3xl text-[#f6cf73] text-center">Hanuman Aradhana</h3>
+                <h3 className="font-serif text-3xl text-[#D6B56E] text-center">Hanuman Aradhana</h3>
                 <div aria-hidden="true" className="event-card-ornament event-card-ornament-light mb-5" />
-                <div className="space-y-3 text-[#ffe8d1]">
+                <div className="space-y-3 text-[#F1EEE7]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <Calendar className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
                     <span>Sunday, Jan 23, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
                     <span>
                       Malahi Mishrawilliya <br />
                       Near High School <br />
@@ -787,46 +764,46 @@ function App() {
               </div>
 
               {/* Ceremony */}
-              <div className="event-card-ornate soft-card relative border border-[#d6a64d] p-7 shadow-[8px_8px_0_#d9b873] transition duration-300 hover:-translate-y-1 hover:shadow-[12px_12px_0_#d9b873]">
+              <div className="event-card-ornate event-card-ornate-dark relative rounded-3xl border border-[#B99A63]/70 bg-[#7C1F32] p-7 text-[#F8F6F0] shadow-[0_16px_38px_rgba(62,23,32,0.18)] transition duration-300 hover:shadow-[0_24px_48px_rgba(62,23,32,0.26)]">
                 <div className="mb-5 flex items-center justify-center">
-                  <img src={WeddingFire} alt="Sacred wedding fire" className="h-20 w-20 object-contain drop-shadow-[0_5px_5px_rgba(123,48,25,0.2)]" />
+                  <img src={WeddingFire} alt="Sacred wedding fire" className="h-20 w-20 object-contain drop-shadow-[0_5px_5px_rgba(62,23,32,0.14)]" />
                 </div>
-                <h3 className="font-serif text-3xl text-[#7c1f32] text-center">Wedding Ceremony</h3>
-                <div aria-hidden="true" className="event-card-ornament mb-5" />
-                <div className="space-y-3 text-[#653c35]">
+                <h3 className="font-serif text-3xl text-[#D6B56E] text-center">Wedding Ceremony</h3>
+                <div aria-hidden="true" className="event-card-ornament event-card-ornament-light mb-5" />
+                <div className="space-y-3 text-[#F1EEE7]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <Calendar className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
                     <span>{WEDDING_DATE_LABEL}</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Clock className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <Clock className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
                     <span>4:00 PM - 6:00 PM</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#b16a39] mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
                         <span>Tatanagar, Jharkhand</span>
                   </div>
                 </div>
               </div>
 
               {/* Reception */}
-              <div className="event-card-ornate event-card-ornate-dark relative border border-[#d6a64d] bg-[#7c1f32] p-7 text-[#fff8ed] shadow-[8px_8px_0_#d9b873] transition duration-300 hover:-translate-y-1 hover:shadow-[12px_12px_0_#d9b873]">
+              <div className="event-card-ornate soft-card relative rounded-3xl border border-[#DCD3C1] p-7 shadow-[0_16px_38px_rgba(62,23,32,0.08)] transition duration-300 hover:shadow-[0_24px_48px_rgba(62,23,32,0.14)]">
                 <div className="mb-5 flex items-center justify-center">
-                  <img src={Reception} alt="" aria-hidden="true" className="h-20 w-20 object-contain drop-shadow-[0_5px_6px_rgba(0,0,0,0.3)]" />
+                  <img src={Reception} alt="" aria-hidden="true" className="h-20 w-20 object-contain drop-shadow-[0_5px_6px_rgba(62,23,32,0.14)]" />
                 </div>
-                <h3 className="font-serif text-3xl text-[#f6cf73] text-center">Reception</h3>
-                <div aria-hidden="true" className="event-card-ornament event-card-ornament-light mb-5" />
-                <div className="space-y-3 text-[#ffe8d1]">
+                <h3 className="font-serif text-3xl text-[#7C1F32] text-center">Reception</h3>
+                <div aria-hidden="true" className="event-card-ornament mb-5" />
+                <div className="space-y-3 text-[#653C35]">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <Calendar className="w-5 h-5 text-[#92774F] mt-1 flex-shrink-0" />
                     <span>Wednesday, Jan 29, 2027</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Clock className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <Clock className="w-5 h-5 text-[#92774F] mt-1 flex-shrink-0" />
                     <span>5:00 PM - 11:00 PM</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#f6cf73] mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-[#92774F] mt-1 flex-shrink-0" />
                     <span>
                       Malahi Mishrwalliya <br />
                       Near High School <br />
@@ -836,38 +813,38 @@ function App() {
                 </div>
               </div>
 
-              <div className="event-card-ornate relative border border-[#d6a64d] bg-[#fffaf0] p-7 text-center shadow-[8px_8px_0_#d9b873] md:col-span-2">
+              <div className="event-card-ornate relative rounded-3xl border border-[#DCD3C1] bg-[#FDFBF6] p-7 text-center shadow-[0_16px_38px_rgba(62,23,32,0.08)] md:col-span-2">
                 <div className="mb-5 flex items-center justify-center">
-                  <div className="flex h-16 w-16 items-center justify-center border border-[#e6c986] bg-[#f9e8c8] rotate-45">
-                    <Car className="h-7 w-7 -rotate-45 text-[#a83d32]" />
+                  <div className="flex h-16 w-16 items-center justify-center border border-[#DCD3C1] bg-[#F1EEE7] rotate-45">
+                    <Car className="h-7 w-7 -rotate-45 text-[#A65F65]" />
                   </div>
                 </div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Baraat Journey</p>
-                <h3 className="mt-2 font-serif text-3xl text-[#7c1f32]">East Champaran to Tatanagar</h3>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">Baraat Journey</p>
+                <h3 className="mt-2 font-serif text-3xl text-[#7C1F32]">East Champaran to Tatanagar</h3>
                 <div aria-hidden="true" className="event-card-ornament mb-5" />
-                <div className="mx-auto grid max-w-2xl items-center gap-4 text-[#653c35] sm:grid-cols-[1fr_auto_1fr]">
+                <div className="mx-auto grid max-w-2xl items-center gap-4 text-[#653C35] sm:grid-cols-[1fr_auto_1fr]">
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#b16a39]">Baraat starts from</p>
-                    <p className="mt-1 font-serif text-xl text-[#7c1f32]">Malahi Mishrawilliya, East Champaran</p>
+                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#92774F]">Baraat starts from</p>
+                    <p className="mt-1 font-serif text-xl text-[#7C1F32]">Malahi Mishrawilliya, East Champaran</p>
                   </div>
-                  <div aria-hidden="true" className="flex items-center justify-center gap-2 text-[#b7742c]">
+                  <div aria-hidden="true" className="flex items-center justify-center gap-2 text-[#A4824F]">
                     <span className="h-px w-8 bg-current" />
                     <Car className="h-5 w-5" />
                     <span className="h-px w-8 bg-current" />
                   </div>
                   <div>
-                    <img src={Mandap} alt="Wedding mandap" className="mx-auto mb-1 h-16 w-20 object-contain drop-shadow-[0_4px_5px_rgba(123,48,25,0.2)]" />
-                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#b16a39]">Destination</p>
-                    <p className="mt-1 font-serif text-xl text-[#7c1f32]">Tatanagar, Jharkhand</p>
+                    <img src={Mandap} alt="Wedding mandap" className="mx-auto mb-1 h-16 w-20 object-contain drop-shadow-[0_4px_5px_rgba(62,23,32,0.14)]" />
+                    <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#92774F]">Destination</p>
+                    <p className="mt-1 font-serif text-xl text-[#7C1F32]">Tatanagar, Jharkhand</p>
                   </div>
                 </div>
                 <a
                   href="https://www.google.com/maps/dir/?api=1&origin=Malahi+Mishrawilliya%2C+East+Champaran%2C+Bihar&destination=Tatanagar%2C+Jharkhand"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 border border-[#9a2638] bg-[#7c1f32] px-5 py-2.5 text-sm font-medium text-[#fff8ed] transition hover:bg-[#943047]"
+                  className="mt-6 inline-flex items-center gap-2 border border-[#A65F65] bg-[#7C1F32] px-5 py-2.5 text-sm font-medium text-[#F8F6F0] transition hover:bg-[#9A2638]"
                 >
-                  <MapPin className="h-4 w-4 text-[#f6cf73]" />
+                  <MapPin className="h-4 w-4 text-[#D6B56E]" />
                   View Route
                 </a>
               </div>
@@ -875,72 +852,69 @@ function App() {
           </div>
         </section>
 
-        {/* Photo Gallery — colorful 4-up auto-sliding grid */}
-        <section className="invitation-floral-frame relative overflow-hidden bg-[#fff8ed] px-6 py-20">
+        {/* Photo Gallery */}
+        <section className="invitation-floral-frame relative overflow-hidden bg-[#F8F6F0] px-6 py-20">
           <div className="max-w-6xl mx-auto">
-            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#b16a39]">Captured in love</p>
-            <h2 className="font-serif text-5xl md:text-6xl text-center text-[#7c1f32] mb-10">
+            <p className="mb-3 text-center text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">Captured in love</p>
+            <h2 className="font-serif text-5xl md:text-6xl text-center text-[#7C1F32] mb-10">
               Engagement Glimpses
             </h2>
 
             <div
-              ref={containerRef}
-              className="relative overflow-hidden border border-[#e6c986] bg-[#f9e8c8] p-2"
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
+              ref={galleryRef}
+              role="region"
+              aria-label="Engagement photo gallery"
+              tabIndex={0}
+              className="overflow-hidden"
+              onMouseEnter={() => setIsGalleryPaused(true)}
+              onMouseLeave={() => setIsGalleryPaused(false)}
+              onFocusCapture={() => setIsGalleryPaused(true)}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setIsGalleryPaused(false);
+                }
+              }}
             >
-              {/* track */}
               <div
                 className="flex"
                 style={{
-                  transform: containerWidth ? `translateX(-${current * itemWidth}px)` : undefined,
-                  transition: enableTransition ? `transform ${transitionMs}ms ease` : "none",
+                  transform: galleryWidth
+                    ? `translateX(-${currentPhoto * galleryItemWidth}px)`
+                    : undefined,
+                  transition: enableGalleryTransition
+                    ? `transform ${galleryTransitionMs}ms ease`
+                    : "none",
                 }}
               >
-                {slides.map((photo, i) => (
+                {gallerySlides.map((photo, index) => (
                   <div
-                    key={`${photo.id}-${i}`}
-                    className="p-2"
-                    style={{ flex: `0 0 ${itemWidth ? `${itemWidth}px` : `calc(100%/${viewCount})`}` }}
+                    key={`${photo.id}-${index}`}
+                    aria-hidden={index >= engagementPhotos.length}
+                    className="shrink-0 p-1.5 sm:p-2"
+                    style={{ width: galleryItemWidth || `${100 / galleryVisibleCount}%` }}
                   >
-                    <div className="group relative overflow-hidden shadow-lg transition-all duration-300 ring-1 ring-transparent hover:ring-[#a83d32]">
+                    <div className="gallery-3d-card group relative overflow-hidden rounded-2xl shadow-lg ring-1 ring-transparent transition-all duration-300 hover:ring-[#A65F65]">
                       <img
                         src={photo.url}
-                        alt={photo.alt}
+                        alt={index >= engagementPhotos.length ? "" : photo.alt}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#3e1720]/50 via-transparent to-transparent opacity-80"></div>
-                      <div className="absolute left-3 bottom-3 border border-[#f6cf73]/60 bg-[#7c1f32]/90 px-3 py-1 text-xs font-medium text-[#fff8ed] shadow">
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3E1720]/50 via-transparent to-transparent opacity-80" />
+                      <div className="absolute bottom-3 left-3 rounded-full border border-[#D6B56E]/60 bg-[#7C1F32]/90 px-3 py-1 text-xs font-medium text-[#F8F6F0] shadow">
                         {photo.alt}
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-
-              {/* Prev / Next */}
-              <button
-                onClick={prev}
-                aria-label="Previous"
-                className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#fff8ed] text-[#7c1f32] shadow-lg ring-1 ring-[#e6c986] hover:bg-white"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <button
-                onClick={next}
-                aria-label="Next"
-                className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#fff8ed] text-[#7c1f32] shadow-lg ring-1 ring-[#e6c986] hover:bg-white"
-              >
-                <ArrowRight className="h-5 w-5" />
-              </button>
             </div>
           </div>
         </section>
 
         {/* Footer */}
-        <footer className="relative isolate overflow-hidden bg-[#3e1720] px-6 py-14 text-center text-[#fff8ed]">
+        <footer className="relative isolate overflow-hidden border-t border-[#B99A63]/70 bg-[#3E1720] px-6 py-16 text-center text-[#F8F6F0] sm:py-20">
           <div className="pointer-events-none absolute bottom-0 left-0 z-0 block aspect-[4/3] w-24 sm:left-2 sm:w-36 lg:left-5 lg:w-44">
             <ElephantIllustration mirrored />
             <img src={Elephant} alt="" aria-hidden="true" className="footer-elephant absolute inset-0 h-full w-full scale-x-[-1] object-contain" />
@@ -950,15 +924,20 @@ function App() {
             <img src={Elephant} alt="" aria-hidden="true" className="footer-elephant absolute inset-0 h-full w-full object-contain" />
           </div>
           <div className="relative z-10">
-            <div aria-hidden="true" className="mb-5 flex items-center justify-center gap-3 text-[#e8b655]">
-              <span className="h-px w-16 bg-[#e8b655]/70" />
-              <span className="h-3 w-3 rotate-45 border border-[#e8b655]" />
-              <span className="h-px w-16 bg-[#e8b655]/70" />
+            <div aria-hidden="true" className="mb-5 flex items-center justify-center gap-3 text-[#D6B56E]">
+              <span className="h-px w-16 bg-[#D6B56E]/70" />
+              <span className="h-3 w-3 rotate-45 border border-[#D6B56E]" />
+              <span className="h-px w-16 bg-[#D6B56E]/70" />
             </div>
-            <Heart className="mx-auto mb-4 h-10 w-10 text-[#e8b655]" fill="currentColor" />
-            <p className="font-serif text-3xl text-[#f6cf73]">We can't wait to celebrate with you!</p>
-            <p className="mt-3 text-[#ffe8d1]">Built with love by Jitesh</p>
-            <p className="mt-3 text-[#ffe8d1]">Call: <a href="tel:+91821020570" className="text-[#f6cf73] hover:underline">+91 82102 0570</a></p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D6B56E]">With love</p>
+            <p className="mt-3 font-serif text-3xl text-[#F8F6F0] sm:text-4xl">We can&apos;t wait to celebrate with you</p>
+            <p className="mt-4 text-sm text-[#FFE8D1]">Built with love by Jitesh</p>
+            <a
+              href="tel:+91821020570"
+              className="mt-5 inline-flex rounded-full border border-[#D6B56E]/60 px-5 py-2.5 text-sm font-medium text-[#D6B56E] transition hover:bg-[#D6B56E]/10"
+            >
+              Call +91 82102 0570
+            </a>
           </div>
         </footer>
       </div>
