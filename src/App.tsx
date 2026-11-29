@@ -781,7 +781,14 @@ function App() {
                   </div>
                   <div className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-[#D6B56E] mt-1 flex-shrink-0" />
-                    <span>The Mathura Palace, Tatanagar, Jharkhand</span>
+                    <a
+                      href="https://share.google/CIedYAS3L6EJvAA1A"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-[#D6B56E] underline-offset-4 hover:text-[#D6B56E]"
+                    >
+                      The Mathura Palace, Tatanagar, Jharkhand
+                    </a>
                   </div>
                 </div>
               </div>
